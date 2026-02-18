@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEN800 Midterm Practice Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2335;
+    --border: #2a2f45;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --accent: #f59e0b;
+    --accent-dim: #92400e22;
+    --correct: #10b981;
+    --correct-dim: #10b98122;
+    --wrong: #ef4444;
+    --wrong-dim: #ef444422;
+    --unanswered: #6366f1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .header-title h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .header-title p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .score-badge {
+    display: none;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .score-badge span { color: var(--accent); font-weight: 600; }
+
+  /* TABS */
+  .tabs {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 12px 16px;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    padding: 14px 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .filter-label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+  .filter-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    padding: 4px 12px;
+    transition: all 0.15s;
+  }
+  .filter-chip:hover, .filter-chip.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* MAIN */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .question-card.correct { border-color: var(--correct); }
+  .question-card.wrong { border-color: var(--wrong); }
+  .question-card.skipped { border-color: var(--unanswered); }
+
+  .question-header {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px 12px;
+    align-items: flex-start;
+  }
+
+  .q-number {
+    background: var(--surface2);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .q-text {
+    font-size: 14.5px;
+    color: var(--text);
+    font-weight: 400;
+    flex: 1;
+  }
+
+  .result-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: none;
+  }
+
+  .options-list {
+    padding: 0 20px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: all 0.12s;
+    font-size: 14px;
+  }
+  .option-label:hover {
+    background: var(--surface2);
+    border-color: var(--border);
+  }
+  .option-label input[type="radio"] { display: none; }
+
+  .option-label.selected {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .option-label.option-correct {
+    background: var(--correct-dim);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+  .option-label.option-wrong {
+    background: var(--wrong-dim);
+    border-color: var(--wrong);
+    color: var(--wrong);
+    text-decoration: line-through;
+    opacity: 0.75;
+  }
+  .option-label.show-correct {
+    background: var(--correct-dim);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+
+  .option-letter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--surface2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* RESULTS BANNER */
+  .results-banner {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+  .results-banner h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .results-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+  .stat-val.correct { color: var(--correct); }
+  .stat-val.wrong { color: var(--wrong); }
+  .stat-val.skipped { color: var(--unanswered); }
+  .stat-label { font-size: 12px; color: var(--muted); }
+
+  /* BUTTONS */
+  .btn {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 20px;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0f1117;
+  }
+  .btn-primary:hover { background: #fbbf24; }
+  .btn-ghost {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+  .btn-danger {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--wrong);
+  }
+  .btn-danger:hover { border-color: var(--wrong); background: var(--wrong-dim); }
+
+  /* STICKY BOTTOM BAR */
+  .action-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    z-index: 100;
+  }
+  .action-bar-left { display: flex; gap: 8px; align-items: center; }
+  .action-bar-right { display: flex; gap: 8px; align-items: center; }
+  .progress-text { font-size: 12px; color: var(--muted); }
+  .progress-text span { color: var(--text); }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 0;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s;
+    width: 0%;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+    display: none;
+  }
+  .empty-state h3 { color: var(--text); margin-bottom: 8px; font-family: 'Playfair Display', serif; }
+
+  /* SCROLLTOP */
+  .scroll-top {
+    position: fixed;
+    bottom: 80px;
+    right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 40px; height: 40px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 18px;
+    z-index: 99;
+    transition: all 0.15s;
+  }
+  .scroll-top:hover { color: var(--accent); border-color: var(--accent); }
+
+  @media (max-width: 600px) {
+    header, .tabs, .filter-bar { padding-left: 16px; padding-right: 16px; }
+    main { padding: 20px 12px 80px; }
+    .action-bar { padding: 12px 16px; }
+    .results-stats { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <h1>CEN800 Midterm Practice</h1>
+    <p id="questionCount">Loading questions…</p>
+  </div>
+  <div class="header-controls">
+    <div class="score-badge" id="scoreBadge">Score: <span id="scoreText">—</span></div>
+  </div>
+</header>
+
+<div class="tabs" id="tabBar"></div>
+
+<div class="filter-bar">
+  <span class="filter-label">Show:</span>
+  <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">All Questions</button>
+  <button class="filter-chip" data-filter="unanswered" onclick="setFilter('unanswered', this)">Unanswered</button>
+  <button class="filter-chip" data-filter="wrong" onclick="setFilter('wrong', this)">Wrong Only</button>
+  <button class="filter-chip" data-filter="correct" onclick="setFilter('correct', this)">Correct Only</button>
+</div>
+
+<main id="questionContainer">
+  <div class="results-banner" id="resultsBanner">
+    <h2>Quiz Results</h2>
+    <p id="resultsMsg" style="color:var(--muted);font-size:14px;"></p>
+    <div class="results-stats">
+      <div class="stat"><div class="stat-val correct" id="rCorrect">0</div><div class="stat-label">Correct</div></div>
+      <div class="stat"><div class="stat-val wrong" id="rWrong">0</div><div class="stat-label">Wrong</div></div>
+      <div class="stat"><div class="stat-val skipped" id="rSkipped">0</div><div class="stat-label">Skipped</div></div>
+      <div class="stat"><div class="stat-val" id="rPct" style="color:var(--accent)">0%</div><div class="stat-label">Score</div></div>
+    </div>
+  </div>
+  <div class="empty-state" id="emptyState">
+    <h3>No questions match this filter</h3>
+    <p style="margin-top:8px">Try a different filter above.</p>
+  </div>
+  <div id="questionsWrap"></div>
+</main>
+
+<div class="action-bar">
+  <div class="action-bar-left">
+    <span class="progress-text">Answered: <span id="answeredCount">0</span> / <span id="totalCount">0</span></span>
+  </div>
+  <div class="action-bar-right">
+    <button class="btn btn-danger" onclick="clearAll()">Clear All</button>
+    <button class="btn btn-ghost" onclick="jumpToFirst()">↑ Top</button>
+    <button class="btn btn-primary" onclick="submitQuiz()">Submit & Grade</button>
+  </div>
+</div>
+
+<div class="scroll-top" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<script>
+// ============================================================
+// DATA — All questions with answer keys
+// ============================================================
+
+const SETS = [
+  {
+    id: 'set1',
+    label: 'Set 1 (Q1–75)',
+    questions: [
+      {q:"Behavior that is in accordance with accepted principles of right or good conduct in the context of a particular situation, and consistent with international norms of behavior is considered ethical.",opts:["True","False"],ans:0},
+      {q:"Canadian organizations do not need a code of conduct that deals with human rights issues because human rights abuses do not happen in Canada.",opts:["True","False"],ans:1},
+      {q:"The ability to influence comes with the responsibility to exercise that influence.",opts:["True","False"],ans:0},
+      {q:"You are accountable for harm caused by your decisions even if you did not know your decisions would cause harm.",opts:["True","False"],ans:0},
+      {q:"Ethical Behavior includes:",opts:["Acts, omissions, risks and dependencies for which an individual or organization is responsible to those with legitimate interest.","The direct impact only, of decision and activities of stakeholders.","Respecting the rights of your employees for equitable treatment unless forbidden by law.","None of the above"],ans:0},
+      {q:"Being socially responsible is about accepting responsibility for those impacts of our decisions and activities on society and the environment, through transparent and ethical behavior.",opts:["True","False"],ans:0},
+      {q:"An organization is socially responsible when:",opts:["It accepts responsibilities for the impacts of its decisions on society and the environment through ethical and transparent behavior.","It contributes to sustainable development and the welfare of the society.","It takes into account the expectations of the stakeholders","It is in compliance with laws and is consistent with international norms of behavior.","All of the above"],ans:4},
+      {q:"Being socially responsible will:",opts:["Benefit society as well as the socially responsible organization.","Enhance competitiveness is applied strategically","Always reduce the risk","Show that 'doing good' and 'doing what is good for business' can be the same thing","All of the above"],ans:4},
+      {q:"Canada's ecological footprint, per capita, is much better than the world average.",opts:["True","False"],ans:1},
+      {q:"The world wildlife fund's 'living planet report':",opts:["Confirms that we are using the planets resources faster than they can be renewed","Our impact upon the planet has more than tripled since 1961","Our footprint now exceeds the worlds ability to regenerate by about 25 percent (2003 data)","All of the above"],ans:3},
+      {q:"Which of the following statements are true:",opts:["Canada's GHG emissions are higher than our KYOTO commitment to be 6% below 1998 levels","It is not ethical to give or accept bribes even if it is the only way you can continue to operate in a country.","Stakeholders engagement is good for an organization","An engineer should know what the rights and risks of harm to all of his or her stakeholders","All of the above"],ans:4},
+      {q:"Paying a bribe can be ethical.",opts:["True","False"],ans:1},
+      {q:"The degree of an organization's accountability is related to the extent of its authority.",opts:["True","False"],ans:0},
+      {q:"Engaging the stakeholders in an ethical and transparent way enhances accountability to the stakeholders and overall business performance.",opts:["True","False"],ans:0},
+      {q:"An ethical organization will ensure that the conditions of work:",opts:["Comply with national laws and regulations where applicable","Are consistent with applicable international labor standards with regards to wages, hours of work, weekly rest, holidays, health and safety, maternity protection and ability to combine work with families responsibilities","Allow observance of national or religious traditions and customs","All of the above"],ans:3},
+      {q:"An organization has the responsibility to respect human rights, including within its sphere of influence.",opts:["True","False"],ans:0},
+      {q:"When deployed strategically, CSR can enhance innovation, productivity and competitiveness and attract investors.",opts:["True","False"],ans:0},
+      {q:"Socially responsible organizations do not have to give special consideration to vulnerable groups because they are the responsibility of the governments.",opts:["True","False"],ans:1},
+      {q:"An organization should identify issues related to the impact of its activities and decisions, and the way to address these issues so as to contribute to sustainable development.",opts:["True","False"],ans:0},
+      {q:"Which of the following statements are true:",opts:["An engineer should respect international norms of behavior","Where national law significantly conflicts with international norms, he or she should strive to respect the norms","Where the national law is in conflict with international norms, and where not following these norms would have significant consequences, he or she should review the nature of activities within that jurisdiction.","The engineer should seek to influence relevant organizations and authorities to remedy such conflicts","All of the above"],ans:4},
+      {q:"In order to be eligible for professional engineering status in Ontario some minimum academic requirements must be met. Which of the following is NOT true:",opts:["Any background","Graduation from an engineering program","Graduation from an accredited engineering program in Canada","Graduation from a science program","Graduation from a technologist program"],ans:0},
+      {q:"Engineers may perform services outside of their areas of competence as long as they inform their employer or client of this fact:",opts:["If they do this work at night","If they work for the government","If the pay is good","If they work during free time","None of the above"],ans:4},
+      {q:"Bribery is:",opts:["Illegal","Immoral","Unethical","All of the above"],ans:3},
+      {q:"You serve on the board of ABC Construction Company, which is planning a development in your town. The development has attracted criticism from citizens who called a meeting to organize opposition. You attended the meeting and spoke in favor of the development. Which one of the following options is most consistent?",opts:["Speak in favor of the development without identifying your affiliation with ABC, because your support is based solely on the merit of the project","Speak in favor of the development without identifying your affiliation with ABC, because you have as much right as anyone in your town to voice your opinion","Speak in favor of the development and preface your statement by identifying yourself as an engineer whose opinion is supported by engineering analysis, but without identifying your affiliation to ABC.","Speak in favor of the development and preface your statement by identifying your affiliation with ABC, also stating you are exercising your right as a citizen.","None of the above."],ans:3},
+      {q:"A requirement for maintaining competence to practice engineering is that an engineer:",opts:["Maintain membership in a professional engineering society","Take a continuing education course for credit as least once every two years","Read a monthly magazine for your engineering discipline","Maintain current knowledge of your discipline","All of the above"],ans:3},
+      {q:"Ethics is the study of:",opts:["Good/evil","Right/wrong","Nice/bad","Helpful/harmful","All of the above"],ans:4},
+      {q:"Which of the following is NOT a characteristic of a profession?",opts:["Specialized knowledge","Self-regulated","Responsibility to the public","High salary"],ans:3},
+      {q:"Which of the following is an actual conflict of interest?",opts:["Serving on a code-and-standards committee for your own industry sector","Voting in a public election on an environmental issue that directly affects your business","Developing a site plan for a highway construction project in your own home community","Accepting a coffee mug with one of your suppliers business logo","None of the above"],ans:0},
+      {q:"According to the code of ethics, which of the following activities by a professional engineer would be considered unethical?",opts:["Reviewing the work for another P.Eng with that member consent","Providing consulting services","Signing plans prepared by an unknown persons.","Providing free services for a charity","All of the above"],ans:2},
+      {q:"The following behavior may NOT be subject to discipline as a professional engineer in Ontario:",opts:["Professional misconduct","Negligence","Conviction of a serious criminal offence","Branch of the code of ethics","Incompetence"],ans:3},
+      {q:"Two years after being hired, you find yourself faced with an ethical dilemma in an engineering matter in a company that manufactures airplanes. Which of the following factors should be taken into account deciding the course of action to follow?",opts:["The clients of your company which are affected by the dilemma","The impact your decision can have on your company's public image","The effect your decision on worker safety","The impact on the morale of the occupational works","All of the above"],ans:4},
+      {q:"As a licensed engineer in Ontario, your duty under the province's engineering code of ethics to another engineer who works for a multinational company that supplies components to your company is:",opts:["Equal to your duty to protecting the public welfare","Less than your duty to protecting the public welfare","Greater than your duty to protecting the public welfare","(a) and (b)","None of the above"],ans:0},
+      {q:"As a result of an engineer's duty to herself/himself, an engineer who works for a company as an employee:",opts:["Is permitted to dispute the company's requests","Should keep up to date with the relevant emerging engineering codes","Should uphold the intent of the engineering code of ethics","(b) and (c)","All of the above"],ans:3},
+      {q:"Ethical dilemmas relating to engineering activities in telecommunications equipment production can arise during the following:",opts:["Choosing a supplier of electronic circuitry","Exploiting newly developed intellectual property in the form on an invention","Establishing a social club within the company","(a) and (b)","(b) and (c)"],ans:3},
+      {q:"From an engineering perspective, the following activities are usually inappropriate:",opts:["Make a specific bid selection because it will benefit the career your spouse, who is not an engineer and is employed with another company.","Actions that are intended to improve your company's internal processes and procedures","Accepting an expensive gift to make a certain decision.","(a) and (c)","All of the above"],ans:3},
+      {q:"An engineer would be involved in professional misconduct if he/she:",opts:["Disciplines an engineer who reports to him/her without investigating the situation","Makes a decision when asked to do so regarding the sizing of a chemical reaction vessel in a petrochemical plant.","Applies his/her engineering seal to an engineering diagram a circuit diagram for a combined media player and cell phone","(a) and (b)","(a) and (c)"],ans:0},
+      {q:"Engineers who take on management roles in companies:",opts:["Do not have to make decisions related to allocating human resources","Have to ensure engineering titles are used properly","Are unwise to override the judgement of engineers on technical matters without investigating carefully.","(b) and (c)","(a) and (b)"],ans:3},
+      {q:"Which of the following factors should be taken into account in developing an action plan when faced with an ethical dilemma?",opts:["The effects on only some of the stakeholders affected by the dilemma","The circumstance surrounding the dilemma and relating to those involved","The details of the professional engineering code of ethics of relevance in regions unrelated to the dilemma","(b) and (c)","All of the above"],ans:3},
+      {q:"Ethical dilemmas relating to engineering decisions in biomedical laboratories can arise in the area of:",opts:["Safeguarding the intellectual property of those who develop a new treatment technology","Safeguarding the rights of human subjects involved in experimental studies","Safeguarding the rights of people with medical devices","(a) and (b)","All of the above"],ans:3},
+      {q:"The following conduct by an engineer would almost certainly be viewed as unethical by a tribunal that makes decisions on the ethical correctness of actions taken by engineers:",opts:["Carefully balancing the manner in which company financial resources are allocated","Taking appropriate action on an important risk to public safety","Theft of company supplies that are often used by the company, provided they are not too expensive","(a) and (c)","All of the above"],ans:2},
+      {q:"The code of ethics on professional engineers Ontario and the IEEE code of ethics:",opts:["Have differences related to the different mandates of PEO and IEEE","Are equally important","Are approved by a common committee for engineering ethics","Both relate to licensing","(a), (b) and (d)"],ans:0},
+      {q:"Professional engineers who establish their own company:",opts:["Often spend as much time dealing with decision involving material and human resources, as well as relations between people.","Often experience high levels of stress due to their responsibilities","Are not permitted to deal with technical engineering details, since they are company owners","(a) and (b)","(a) and (c)"],ans:3},
+      {q:"Different parts of Ontario's code of ethics for engineers implies that engineers should:",opts:["Not point out technical errors made by herself/himself","Exaggerate technical errors made by another engineer","Point out technical mistakes made by another engineer","Not point out technical errors made of another engineer","All of the above"],ans:2},
+      {q:"According to Ontario's code of ethics for engineers, an engineer is permitted to:",opts:["Explain technical issues","Point out risks to the welfare of the public","Question another engineers competence","Point out technical errors of another engineer","All of the above"],ans:4},
+      {q:"Ethical behavior is timeless and universal.",opts:["True","False"],ans:0},
+      {q:"If it is legal it is always ethical.",opts:["True","False"],ans:1},
+      {q:"Giving a bribe is ethical if it is part of the culture of the country.",opts:["True","False"],ans:1},
+      {q:"If the impact of your decision causes harm you were probably unethical.",opts:["True","False"],ans:0},
+      {q:"Organizations should be held accountable for the behavior of the suppliers.",opts:["True","False"],ans:0},
+      {q:"The private sector should accept more responsibility for what was the responsibility of the governments because globalization is reducing the power of governments and increasing the power of the private sector.",opts:["True","False"],ans:0},
+      {q:"Being socially responsible is about making money and giving some away.",opts:["True","False"],ans:1},
+      {q:"A Canadian engineer responsible for the environmental impact of his or her organization in a developing country should apply the same environmental standards as those used in Canada.",opts:["True","False"],ans:0},
+      {q:"A sustainability report provides the framework for reporting on an organization's economic, environmental, and social performances.",opts:["True","False"],ans:0},
+      {q:"Organizations should use their relative strength and position in their relationship with other organizations to promote positive outcomes including promoting SR throughout the supply chain.",opts:["True","False"],ans:0},
+      {q:"Canadian law concerning workers' rights and safety ensures that workers civil, political, social, economic, and cultural rights are met.",opts:["True","False"],ans:0},
+      {q:"Ethical behavior is behavior that is in accordance with the norms of the behavior of the country you are living in.",opts:["True","False"],ans:1},
+      {q:"Ethical engineers always consider impact that their designs have on the environment and employees.",opts:["True","False"],ans:0},
+      {q:"Avoid damages to and restore the natural environment.",opts:["True","False"],ans:0},
+      {q:"Canada is one of the worst three offenders in the most critical areas of the environment.",opts:["True","False"],ans:0},
+      {q:"Violation of human rights are increasing because of internationalization of armed conflicts and civil wars, terrorism, HIV/AIDS, and other infection diseases, environmental issues, and natural disasters.",opts:["True","False"],ans:0},
+      {q:"Consumption of energy and other resources has been rising faster than the rate of population growth and faster than the capacity of the natural environment to absorb the impact of this consumption.",opts:["True","False"],ans:0},
+      {q:"An organization's responsibility for an ethical labour practices only applies to the relationship of the organization with its direct employees.",opts:["True","False"],ans:1},
+      {q:"Engineers should be held accountable for knowing which laws and regulations or industry standards relate to what their organization does.",opts:["True","False"],ans:0},
+      {q:"Canada has significantly reduced child poverty in the last 20 years.",opts:["True","False"],ans:0},
+      {q:"Which of the following statements about sustainable development are true:",opts:["Sustainable development is about loving off the capital","Sustainable development is about economic growth that maximized shareholder value","Sustainable development is about meeting the needs of the present generation without compromising the ability of future generations to meet their own needs","Sustainable development is about economic growth at the expense of the ecological system","Sustainable development is about balance between economic growth and the depletion of irreplaceable resource."],ans:2},
+      {q:"ISO 26000 is being written to:",opts:["Provide practical guidance related to identifying and engaging with stakeholders","Increase confidence and satisfaction in organizations amount their customers and other stakeholders","Be consistent with and non in conflict with existing documents, international treaties, and conventions and ISO standards.","All of the above"],ans:3},
+      {q:"Thanks to rapid advances in engineering and technology there has been a decline in:",opts:["The negative impact of business and society on the environment","Extreme poverty arising from the acceleration of globalization","Human rights violations by individuals, families, corporations, and civil society organizations","None of the above"],ans:3},
+      {q:"The principles of socially responsibility defined in ISO 26000 include:",opts:["Recognition of stakeholders concerns","Transparency","Respect for fundamentals of human rights","Respect for diversity","All of the above"],ans:4},
+      {q:"Organizations need a risk management system because:",opts:["Competent employees take shortcuts and unknowingly make major mistakes","All organizations have one","To eliminate risks","Helps you find the guilty party when something goes wrong","All of the above"],ans:0},
+      {q:"Society believes that the negative impacts of human activity on the environment is outweighed by social benefits.",opts:["True","False"],ans:1},
+      {q:"Ethical Organizations identify and manage risks.",opts:["True","False"],ans:0},
+      {q:"Our environmental footprint now exceeds the worlds ability to regenerate by about 25%.",opts:["True","False"],ans:0},
+      {q:"Organizations should know and respond to the needs of their community.",opts:["True","False"],ans:0},
+      {q:"You are presenting the experimental work of a multidisciplinary biomedical research team at an engineering conference. One of your colleagues, Jim, has just completed mathematical modeling of an experimental data two days prior to the presentation and has agreed to let you use his results. Jim's name is not on the paper because the abstract and the paper were complete two months prior to the conference. What is the most appropriate way to recognize his contribution?",opts:["There is no need to recognize Jim's contribution because the abstract and paper were complete two months prior","There is no need to recognize Jim's contribution because he has agreed to let you use his work","Mention in your talk that the mathematical modelling was carried out by Jim","Add the statement 'mathematical modelling by Jim' in the slide"],ans:2},
+      {q:"The purpose of licensing engineering corporation is:",opts:["Protect the public against incompetence, negligence, and professional misconduct","Identify the individuals responsible for engineering services","Allowing corporations to charge higher engineering fees","(a) and (b)","All of the above"],ans:3}
+    ]
+  },
+  {
+    id: 'set2',
+    label: 'Set 2 (Q1–241)',
+    questions: [
+      {q:"Unknowingly failing to comply with laws and regulations is an example of unethical behavior.",opts:["True","False"],ans:0},
+      {q:"An engineer who considers the impact that his/her design (either products, processes or services) has on the environment or on employees is acting ethically.",opts:["True","False"],ans:0},
+      {q:"Sustainable development is about incremental change.",opts:["True","False"],ans:1},
+      {q:"Sustainable development is concerned with innovation and organizational renewal.",opts:["True","False"],ans:0},
+      {q:"Electronic communications have dramatically decreased human collaboration in every field and between all countries.",opts:["True","False"],ans:1},
+      {q:"The following diagram accurately depicts Edwards Deming's 'Continual Improvement Loop'.",opts:["True","False"],ans:0},
+      {q:"International standards, when implemented correctly, contribute to sustainable development and ethical globalization.",opts:["True","False"],ans:0},
+      {q:"A Quality Management System allows an organization to demonstrate its ability to satisfy customers through the provision of products and services that consistently meet customer and regulatory requirements while maintaining a process for continual improvement.",opts:["True","False"],ans:0},
+      {q:"The rapid advancements in science and technology have enabled the environment to absorb unprecedented growth in human activity.",opts:["True","False"],ans:1},
+      {q:"Communities now recognize the need for engineers to use technology to study the impact of human activity on the environment in order to ensure that all development is sustainable.",opts:["True","False"],ans:0},
+      {q:"Ontario is one of the top ten polluters in North America.",opts:["True","False"],ans:0},
+      {q:"An engineer has an obligation and a responsibility for safeguarding life, health, property and the safety and welfare of the public.",opts:["True","False"],ans:0},
+      {q:"Not every engineering project effects the environment.",opts:["True","False"],ans:1},
+      {q:"Engineers alone can provide the solutions to environmental problems.",opts:["True","False"],ans:1},
+      {q:"The ISO 14001 standard requires an organization to establish and maintain procedures to identify the environmental aspects of its products, services and activities that it can control and over which it can be expected to have an influence.",opts:["True","False"],ans:0},
+      {q:"Engineers are not responsible for knowing which laws and regulations or industry standards relate to what their organization does.",opts:["True","False"],ans:1},
+      {q:"ISO 14001 requires only that an organization have a plan in place for compliance to laws, regulations and standards, not that it be in compliance at the time of its registration audit.",opts:["True","False"],ans:1},
+      {q:"OHSAS 18001 is a health and safety standard developed by the International Organization for Standardization.",opts:["True","False"],ans:0},
+      {q:"All risks are a result of hazards, but not all hazards create risks.",opts:["True","False"],ans:0},
+      {q:"The development of voluntary technical standards is an objective of the International Organization for Standardization.",opts:["True","False"],ans:0},
+      {q:"The increase of easier and fairer international trade is an objective of the International Organization for Standardization.",opts:["True","False"],ans:0},
+      {q:"The creation of non-tariff trade barriers through the enforcement of European based standards is an objective of the International Organization for Standardization.",opts:["True","False"],ans:0},
+      {q:"The provision of safeguards for consumers and users is an objective of the International Organization for Standardization.",opts:["True","False"],ans:0},
+      {q:"The development of safer, cleaner and more efficient products and services is an objective of the International Organization for Standardization.",opts:["True","False"],ans:0},
+      {q:"Which of the following statements about sustainable development is NOT true?",opts:["Sustainable development is about living off the interest not the capital","Sustainable development is about economic growth that maximizes shareholder value","Sustainable development is about economic growth that does not deplete irreplaceable resources","Sustainable development is about economic growth that does not destroy the ecological system","Sustainable development is about economic growth that helps to reduce gross social inequalities"],ans:1},
+      {q:"The rapid development of technology:",opts:["Presents major opportunities for society","Must be guided toward sustainable development and global prosperity","Presents major dangers for society","All of the above","Only (a) and (c)"],ans:3},
+      {q:"The driving force(s) behind the development of International Standards does NOT include:",opts:["The ability to demonstrate conformance with requirements, laws, regulations and expectations.","The harmonization of standards that affect trade","The continual improvement of customer and stakeholder satisfaction","Providing industrialized countries with non-tariff trade barriers to import from developing countries"],ans:3},
+      {q:"The reason an organization implements a management system is:",opts:["To ensure everyone understands who is responsible for doing what, when, why, where and how","To ensure they know who to blame when a problem occurs","To ensure money and resources are used effectively and efficiently","To ensure nothing important is forgotten"],ans:0},
+      {q:"The beneficiaries of an organization that meets the principles of quality management include:",opts:["The customers and employees","Shareholders","Society","Suppliers","All of the above"],ans:4},
+      {q:"The following statements are examples of a Ryerson student's desired outcomes when posed the question 'What would Ryerson be doing for students if it was excellent?'",opts:["Providing skills necessary to obtain employment with field of study","Providing education by knowledgeable professors","Providing adequate facilities for the transfer of knowledge","Providing necessary resources to facilitate the learning process","All of the above"],ans:4},
+      {q:"With respect to the government, the engineer's role is to assess and communicate the broader implications of designs and activities with respect to:",opts:["Public welfare","Environmental, health and safety impacts","Risk minimization and management","Social, economic and cultural values","All of the above"],ans:4},
+      {q:"An organization taking a proactive approach to the environment and sustainable development would implement ISO 14001 for the following reason:",opts:["Customer demand","Government demand","Marketing opportunities","A reduction in possible liability and improvement in confidence, along with positive bottom line","To obtain a certificate confirming conformance to ISO 14001"],ans:3},
+      {q:"The organization is responsible to set environmental objectives relating to:",opts:["All of the impacts they have on the environment","Only the significant impacts they have on the environment"],ans:0},
+      {q:"An organization whose activities include the combustion of fossil fuels would likely have the following environmental impacts:",opts:["Greenhouse gases","Solid waste","Noise","Landfill"],ans:0},
+      {q:"The potential risk created by the hazard of noise in a sheet metal factory is:",opts:["Physical injury","Hearing loss","Carpal tunnel syndrome","Fire","Temperature excursions"],ans:1},
+      {q:"Is a professional engineer required to keep abreast of new developments in his/her field of engineering?",opts:["Yes, because it is interesting to do so","Yes, if they are active in the practise of engineering","No, because it is acceptable to rely on what was taught in university","No, unless an employer is willing to pay for the engineer to take the university courses while employed","None of the above"],ans:1},
+      {q:"When is it acceptable for a professional engineer not to keep up with new developments in his/her field of engineering?",opts:["When the topics of relevance are not interesting","When the previously used techniques and methods are easier to apply","When the topics of relevance were not taught in university","When an employer does not pay for the engineer to take university courses","None of the above"],ans:4},
+      {q:"Professional misconduct in the practise of engineering:",opts:["Can include incompetence and corruption, but excludes negligence","Can be the cause of disciplinary action only by the government, and not by the provincial or territorial engineering association","Can lead to a member of the provincial or territorial association being reprimanded and, in severe cases, expelled or suspended","Is only a matter relating to the integrity of the profession, and does not in general constitute a threat to the public welfare","None of the above"],ans:2},
+      {q:"Clause 7(iii) in Ontario's Code of Ethics for engineers implies that an engineer:",opts:["Should point out, but not boast about, technical errors made by another engineer","Should spread distorted information about another engineer's business","Should ignore technical errors of another engineer, for fear of harming his/her reputation","(a) and (c)","None of the above"],ans:0},
+      {q:"Clause 7(iii) in Ontario's Code of Ethics for engineers implies that an engineer (alternate):",opts:["Should not point out technical errors made by another engineer","Should spread unfounded rumors about another engineer's business","Should not testify honestly in a court of law about the unethical behavior of another engineer, for fear of harming his/her reputation","All of the above","None of the above"],ans:4},
+      {q:"Which of the following factors should be taken into account in making decisions regarding an ethical dilemma?",opts:["Details of the circumstances relating to the dilemma, excluding who is involved","The impact your decision can have on all stakeholders","The impact the decision can have on your take-home pay","(a) and (b)","None of the above"],ans:1},
+      {q:"Which of the following factors should be taken into account in making decisions regarding an ethical dilemma? (version 2)",opts:["Details of the circumstances relating to the dilemma, including who is involved","The impact your decision can have on all stakeholders","Factors that can be quantified","(a) and (b)","All of the above"],ans:4},
+      {q:"The moral theory in which actions are judged more by their consequences than anything else is called:",opts:["Rights ethics","Virtue ethics","Duty ethics","Utilitarianism","All of the above"],ans:3},
+      {q:"Which of the following moral theories provides ethical guidance for all situations? (v1)",opts:["Rights ethics","Virtue ethics","Duty ethics","Utilitarianism","All of the above"],ans:4},
+      {q:"Which of the following moral theories provides ethical guidance for all situations? (v2)",opts:["Rights ethics and duty ethics","Virtue ethics and duty ethics","Duty ethics","Utilitarianism and duty ethics","None of the above"],ans:4},
+      {q:"In Aristotle's virtue ethics, the personal attribute 'careful' could be considered the golden mean between 'thoughtless' and:",opts:["Haphazard","Overly cautious","Disorderly","All of the above","None of the above"],ans:1},
+      {q:"In Aristotle's virtue ethics, the personal attribute 'concise' could be considered the golden mean between 'overly concise' and:",opts:["Cautious","Wordy","Orderly","(b) and (c)","None of the above"],ans:1},
+      {q:"In most, if not all, engineering codes of ethics, which duty of the engineer is considered the most significant?",opts:["Duty to clients","Duty to subordinates and others who work under your supervision","Duty to society","Duty to oneself","Duty to co-workers"],ans:2},
+      {q:"Engineering societies in Canada:",opts:["Do not exist in most major engineering disciplines","Often run conferences to help keep engineers aware of new developments in the field of engineering","Have similar roles to the provincial and territorial engineering associations","Never have code of ethics because such codes are responsibility of the provincial and territorial associations","None of the above"],ans:1},
+      {q:"Some characteristics and skills that engineers are expected to possess include:",opts:["The ability to understand that economics relating to the viability of a new engineering product","An ability to work in teams, except when some of the team members are non-engineers","An ability to solve problems","An understanding of the ethical, legal and societal ramifications of their activities","All of the above except (b)"],ans:4},
+      {q:"Engineering teams that have moderate levels of conflict among the team members are often:",opts:["Dysfunctional","Chaotic and uncooperative at all times","Characterized by high productivity and performance","Apathetic towards new ideas and improvement","None of the above"],ans:2},
+      {q:"Engineering teams that have low levels of conflict among the team members are often:",opts:["Not hard working","Chaotic and uncooperative at all times","Characterized by high productivity and performance","Apathetic towards new ideas and improvement","None of the above"],ans:3},
+      {q:"An example of professional misconduct would be the act of:",opts:["Applying your engineering seal to engineering plans that you have prepared","Applying your engineering seal to an engineering drawing that you did not prepare, but which was prepared under your direct supervision","Applying your engineering seal to an engineering plan that you have not thoroughly reviewed","(a) and (b)","(a) and (c)"],ans:2},
+      {q:"An example of professional misconduct regarding use of your engineering seal would be:",opts:["Applying your engineering seal to engineering plans that you have prepared, but you do not feel are adequately done","Applying your engineering seal to an engineering drawing that you did not prepare, but which was prepared under your direct supervision and which you have reviewed","Applying your engineering seal to an engineering plan that you have not thoroughly reviewed","(a) and (b)","(a) and (c)"],ans:4},
+      {q:"Although the original licensing laws relating to engineering in Canada's provinces and territories were 'open,' the present laws are different. Which statement characterizes the present laws?",opts:["A licence is needed to practice engineering business","An engineering graduate who does not have a licence can offer engineering services to the public","The present laws are 'closed,' but there is no restriction on the use of the term Professional Engineer","All of the above","None of the above"],ans:0},
+      {q:"In all Canadian provinces and territories, the laws regarding the requirement to get licences to practice engineering are considered as a 'closed' profession. That means that:",opts:["It is voluntary to get licenced","It is mandatory to get licensed to practice engineering","Only lawful for Canadian educated engineers to get a licence","New licences are only issued after a licenced engineer retires","There are limited number of engineer licences"],ans:1},
+      {q:"The original licensing laws relating to engineering in Canada's provinces and territories were 'open.' Which statement characterizes the present laws?",opts:["A licence is needed to practice engineering business","An engineering graduate who does not have a licence cannot offer engineering services to the public","The present laws are 'closed' and there is a restriction on the use of the term Professional Engineer","All of the above","None of the above"],ans:3},
+      {q:"Which of the following is an implication of the engineering profession being self-regulating in Canada?",opts:["The provincial and territorial engineering associations are responsible for disciplining members who violate the code of ethics","The provincial and territorial governments are directly responsible for the granting of licences","The provincial and territorial governments evaluate the credentials of an applicant to the provincial or territorial association","(b) and (c)","None of the above"],ans:0},
+      {q:"In all Canadian provinces and territories, the profession of engineering is a self-regulating profession. This means that:",opts:["The premier of the province/territory appoints board members to the engineering regulatory body","The legislature sets all rules and regulations that professional engineers must abide by","Licenced professional engineers elect their governing boards which in turn set the regulations, by-laws and code of ethics for all professional engineers","You must be a member of a technical society to be a licenced professional engineer","(a) and (b) above"],ans:2},
+      {q:"Which of the following is an implication of the engineering profession being self-regulating in Canada? (v2)",opts:["The provincial and territorial engineering associations are not responsible for disciplining members who violate the code of ethics","The engineering societies are responsible for the granting of licenses","The provincial and territorial governments evaluate the credentials of people coming from outside Canada, who apply for membership to a provincial or territorial association","(b) and (c)","None of the above"],ans:1},
+      {q:"Ethical dilemmas relating to engineering activities in entertainment companies (like movie producers and theme park operators) can arise during the following:",opts:["Choosing a supplier of robotic dinosaurs, where the engineering making the choice is biased","Choosing a supplier of robotic dinosaurs, where the engineer making the choice is not biased, but is perceived to be","The selection of software engineering tools for movie special effects from two competing providers of such tools","All of the above","None of the above"],ans:3},
+      {q:"Ethical dilemmas relating to engineering matters never arise in the area of:",opts:["Decision making where the engineer is seen as potentially biased","Intellectual property protection for purposes of obtaining a patent","The selection of engineering textbooks for university courses","Matters involving the health of members of the public","None of the above"],ans:4},
+      {q:"Ethical dilemmas relating to engineering matters are likely to arise in the area of:",opts:["A perceived conflict of interest that may cause the decision of an engineer to be seen as biased","Intellectual property protection for purposes of obtaining a patent","International engineering activities","Matters involving worker safety","All of the above"],ans:4},
+      {q:"The appropriate course of action is usually easily identified (and therefore ethical dilemmas are not common) in situations where the actions and events are:",opts:["Illegal yet ethical","Illegal and unethical","Unethical but legal","(b) and (c)","All of the above"],ans:1},
+      {q:"Professional engineering is almost always defined to include:",opts:["Work that involves the utilization of engineering theories","Providing opinions of engineering matters","Work that involves safety","(b) and (c)","All of the above"],ans:4},
+      {q:"The practice of professional engineering is in most, if not all, definitions taken to include:",opts:["Work that involves the utilization of engineering knowledge and theories","Work that involves providing advice on engineering matters","Work in the basic sciences (e.g., chemistry, physics)","(a) and (b)","All of the above"],ans:4},
+      {q:"Engineers who take on management roles in companies: (v1)",opts:["Can experience high levels of stress due to their managerial responsibilities","Experience types of ethical conflicts and dilemmas that are no different than those experienced by other engineers in companies","Usually remain directly concerned with the technical details of engineering activities","Spend little time dealing with people and the issues and concerns that they have","None of the above"],ans:0},
+      {q:"Engineers who take on management roles in companies: (v2)",opts:["Never experience high levels of stress due to their managerial responsibilities","Sometimes experience types of ethical conflicts and dilemmas that are the same as those experienced by other engineers in companies","Never deal with the technical details of engineering activities","Spend little time dealing with decisions involving human resources","None of the above"],ans:1},
+      {q:"Engineers who take on management roles in companies: (v3)",opts:["Do not have to make decisions related to allocating human resources","Have to ensure engineering titles are used correctly","Are unwise to override the judgement of engineers on technical matters without investigating the matter carefully","(b) and (c)","(a) and (b)"],ans:3},
+      {q:"A professional engineer in Ontario offering engineering services directly to the public: (v1)",opts:["Requires a Certificate of Authorization","Always needs professional liability insurance of no less than $1,000,000","Need not have liability insurance, but then must satisfy other requirements","(a) and (c)","None of the above"],ans:3},
+      {q:"A professional engineer in Ontario offering engineering services directly to the public: (v2)",opts:["Does not need to have a Certificate of Authorization","Needs professional liability insurance exceeding $100,000","Does not need to have liability insurance and does not need to notify clients about this","(a) and (b)","None of the above"],ans:4},
+      {q:"As a consequence of an engineer's duty to his/her employer, engineers who are employees of a company: (v1)",opts:["Cannot take part in collective action against the employer over an issue","Can be part of and help create a labor union","Can be part of a labor union, but cannot help create a labor union","(a) and (c)","None of the above"],ans:1},
+      {q:"An engineer who is an employee of a company: (v1)",opts:["Can take part in collective action against the employer over some issues","Has a duty to his/her employer","Cannot be part of a labor union, but can help create a labor union","(a) and (b)","All of the above"],ans:3},
+      {q:"Which of the following statements regarding advertising for engineering work is inappropriate?",opts:["Advertising that promotes the company offering engineering services by providing text that implies the company is responsible for engineering activities in which it was not involved","Advertising that points out weakness in other companies offering engineering services","Advertising that seeks to gain public attention by exaggerating the abilities of the company to provide engineering services","(b) and (c)","All of the above"],ans:4},
+      {q:"Which of the following statements regarding advertising for engineering work is appropriate?",opts:["Advertising that promotes the company offering engineering services by showing pictures that imply the company is responsible for engineering activities in which it was not actually involved","Advertising that points out weakness in other companies offering engineering services","Advertising that seeks to gain public attention by exaggerating the abilities of the company to provide engineering services","Advertising that seeks to increase business opportunities by providing abundant factual information on the company's experiences and qualifications","None of the above"],ans:3},
+      {q:"Corporate social responsibility (CSR) is about:",opts:["Maximizing shareholders profits and obeying the laws","Responding to the interests of human rights, the environment, employees, suppliers, customers and communities","Creating jobs in countries with less stringent environmental laws","Governments leaving it up to corporations to implement CSR policies"],ans:1},
+      {q:"Social Responsibility (SR) is about:",opts:["Maximizing shareholders profits and obeying the laws","The responsibility of an organization for the impacts of its decisions and activities on society and environment","Creating jobs in countries with less stringent environmental laws","Governments leaving it up to corporations to implement SR policies","All of the above"],ans:1},
+      {q:"A process for Social Responsibility and Sustainable Development could result in:",opts:["Increasing sales","Reducing cost","Identifying and managing risk","All of the above"],ans:2},
+      {q:"Agent 21 from the UN Conference on Environment and Development (1992) defines 25 Principles intended to:",opts:["Reduce disparities between and within nations","Provide a balanced and integrated approach to environment and development questions","Establish a new and equitable global partnership through the creation of new levels of cooperation among states, key sectors of society and people","Ensure that special attention is given to countries facing unprecedented challenges in transforming their economies","All of the above"],ans:1},
+      {q:"In most engineering code of ethics, the duty of the engineer to subordinates and others who work under your supervision is considered to be:",opts:["Of paramount importance","Not that significant","Equivalent to the engineer's duty to society","All of the above","None of the above"],ans:4},
+      {q:"Engineering societies in Canada: (v2)",opts:["Exist in most major engineering disciplines, but not in any smaller ones","Often publish journals to help keep engineers aware of new developments in the field of engineering","Have different roles than the provincial and territorial engineering associations","(b) and (c)","All of the above"],ans:3},
+      {q:"Engineers are expected to possess the following skills and characteristics:",opts:["The ability to understand the economic aspects of engineering products and services","The ability to work in teams, with engineers and non-engineers","An understanding of the ethical and environmental ramifications of their activities","(a) and (c)","All of the above"],ans:4},
+      {q:"Bribery is: (v2)",opts:["Illegal","Immoral","Unethical","All of the above"],ans:3},
+      {q:"You serve on the board of XYZ Construction Company, which is planning a development in your town. The development has attracted criticism from citizens who called a meeting to organize opposition. You attended the meeting and spoke in favor of the development. Which one of the following options is most consistent with professional ethical principles?",opts:["Speak in favor of the development without identifying your affiliation with XYZ, because your support is based solely on the merit of the project","Speak in favor of the development without identifying your affiliation with XYZ, because you have as much right as anyone in your town to voice your opinion","Speak in favor of the development and preface your statement by identifying yourself as an engineer whose opinion is supported by engineering analysis, but without identifying your affiliation with XYZ","Speak in favor of the development and preface your statement by identifying your affiliation with XYZ, also stating you are exercising your right as a citizen"],ans:3},
+      {q:"You are a registered engineer working for a large design and construction firm. You decide to take on very small design contracts on your own, working evenings and weekends. You do not inform your supervisor of your activity, but your firm would not consider bidding on these small contracts. Is this a conflict of interest situation?",opts:["Yes","No"],ans:0},
+      {q:"A requirement for maintaining competence to practice engineering is that an engineer: (v2)",opts:["Maintain membership in a professional engineering society","Take a continuing education course for credit at least once every two years","Read the monthly magazine for your engineering discipline","Maintain current knowledge of your discipline"],ans:3},
+      {q:"Which of the following is NOT a characteristic of a profession? (v2)",opts:["Specialized knowledge","Responsibility to the public","Self-regulation","High salary"],ans:3},
+      {q:"You are presenting the experimental work of a multidisciplinary biomedical research team at an engineering conference. Jim has just completed mathematical modeling of the experimental data two days prior and has agreed to let you use the results. Jim's name is not on the paper because the abstract and paper were completed two months prior. What is the most appropriate way to recognize his contribution?",opts:["There is no need to recognize Jim's contribution because the abstract and paper were completed two months prior to the conference","There is no need to recognize Jim's contribution because he has agreed to let you use his work","Mention in your talk that the mathematical modeling was carried out by Jim","Add the statement 'mathematical modeling by Jim' in the slide"],ans:3},
+      {q:"Ethics is the study of: (v2)",opts:["Good/evil","Right/wrong","Nice/bad","Helpful/harmful","All of the above"],ans:4},
+      {q:"The purpose of licensing engineering corporation is: (v2)",opts:["Protect the public against incompetence, negligence and professional misconduct","Identifying the individuals responsible for engineering services","Allowing the corporation to charge higher engineering fees","(a) and (b)","All of the above"],ans:3},
+      {q:"In the Code of Ethics of Professional Engineers Ontario, the duty of one engineer to another engineer who works for financial management company in the Industrial Engineering Department:",opts:["Is not applicable since financial management companies do not undertake engineering","Would be different if the engineer worked in the Facilities Engineering Department of the financial management company","Would be the same if the engineer worked in the Facilities Engineering Department of the financial management company","(a) and (c)","None of the above"],ans:2},
+      {q:"You find yourself facing an ethical dilemma regarding an engineering matter in a multinational company operating in Singapore. The factors you should take into account in deciding your course of action include the following:",opts:["The number of workers who may die as a consequence of your decision","The number of people in the general population who may die as a consequence of your decision","The number of workers who may lose money as a consequence of your decision","The number of people in the general population who may lose money as a consequence of your decision","All of the above"],ans:4},
+      {q:"The appropriate course of action is usually straightforwardly identified for an engineer faced with an ethical dilemma when:",opts:["The actions involved in the dilemma are illegal and unethical","The only harm likely to result from the actions involved in the dilemma is financial","No one is likely to be financially harmed","All of the above","None of the above"],ans:0},
+      {q:"An engineer working in a small company for six years is promoted to the position of Manager of Technical Services. Such an engineer normally:",opts:["Has less demands on her time and fewer responsibilities than an engineer who works in industry in a non-managerial role","Has the same demands on her time and the same responsibilities as an engineer who works in industry in a non-managerial role","Does not experience ethical dilemmas because she is in charge of the company's Technical Services division and can leave day-to-day engineering to others","(b) and (c)","None of the above"],ans:4},
+      {q:"The Code of Ethics of Professional Engineers Ontario and the Code of Ethics of the IEEE engineering society:",opts:["Are useful in that they allow engineers to adhere to either one or the other in order to maintain a license to practice engineering in Ontario","Have similarities in areas relating to the public welfare","Are both intended mainly to provide engineers with guidance on their self-interests","(b) and (c)","All of the above"],ans:3},
+      {q:"The Code of Ethics of Professional Engineers Ontario and the IEEE Code of Ethics: (v2)",opts:["Have differences related to the different mandates of PEO and IEEE","Are equally important","Are approved by a common committee for engineering ethics","Both relate to licensing","(a), (b) and (d)"],ans:0},
+      {q:"Engineers who take on management roles in research laboratories of the federal governments sometimes must address:",opts:["Ethical dilemmas faced by their employees","Issues involving human resources","Decisions involving financial and material resources","All of the above","None of the above"],ans:3},
+      {q:"An engineer who is an employee of a company should, as consequence of an engineer's duty to his employer: (v2)",opts:["Accept all assignments given to him, regardless of what is asked","Dispute the company's requests when called for, but no more than once a year","Learn about new engineering process of relevance to the employer's business activities","(a) and (b)","None of the above"],ans:2},
+      {q:"As a consequence of an engineer's duty to one's employer, an engineer who is an employee of a company: (v2)",opts:["Cannot take part in a strike against the employer","Can be part of a labor union","Cannot help expand the membership of the labor union","All of the above","None of the above"],ans:1},
+      {q:"Ethical behavior is timeless and universal. (v2)",opts:["True","False"],ans:0},
+      {q:"Engineers with purchasing responsibility should not be accountable for the impact their suppliers have on the environment.",opts:["True","False"],ans:1},
+      {q:"Canadian citizens want business to contribute to broader societal goals.",opts:["True","False"],ans:0},
+      {q:"Socially Responsible Investing (SRI) is growing slowly because investors are only concerned about the financial return.",opts:["True","False"],ans:0},
+      {q:"If it is legal, it is ethical.",opts:["True","False"],ans:1},
+      {q:"The 2006 World Wildlife Fund 'Living Planet Report' indicates that advances in more efficient and environmentally friendly vehicles have significantly reduced our impact on the planet.",opts:["True","False"],ans:1},
+      {q:"If allowed by law, it can be ethical for Canadian engineers responsible for workers health and safety and the environment in developing countries to have lower health and safety or environmental standards than those used in Canada.",opts:["True","False"],ans:1},
+      {q:"Economic growth in a country will always result in reducing poverty.",opts:["True","False"],ans:1},
+      {q:"Unknowingly failing to comply with laws and regulations is an example of unethical behavior. (v2)",opts:["True","False"],ans:0},
+      {q:"The focus of a management system is to ensure that identified actions, impacts and outcomes and legal and self-regulatory requirements are managed and appropriate internal controls are in place.",opts:["True","False"],ans:0},
+      {q:"ISO 26000 will provide guidance to organizations to accept responsibility for its actions and omissions but not those of its suppliers.",opts:["True","False"],ans:1},
+      {q:"Failure of governments to enforce existing laws concerning the environment and workers' rights and safety is one of the reasons for the Montreal Consensus.",opts:["True","False"],ans:0},
+      {q:"The focus of AA 1000 is to increase quality in social and ethical accounting, auditing and reporting to all stakeholders.",opts:["True","False"],ans:0},
+      {q:"An engineer who does not consider the impact that his/her design (either products, processes or services) has on the environment or on employees is acting unethically.",opts:["True","False"],ans:0},
+      {q:"Society recognizes that the negative impact of human activity is outweighed by societal benefits.",opts:["True","False"],ans:0},
+      {q:"Anti-corruption is covered in the UN Global Compact as well as the OECD Guidelines.",opts:["True","False"],ans:0},
+      {q:"The Montreal Consensus says that globalization and trade liberalization should bring improved prosperity to all.",opts:["True","False"],ans:0},
+      {q:"Not every engineering project affects the environment. (v2)",opts:["True","False"],ans:1},
+      {q:"Engineers alone can provide the solutions to environmental problems. (v2)",opts:["True","False"],ans:1},
+      {q:"SR will not provide an organization with a way to identify and manage risks.",opts:["True","False"],ans:1},
+      {q:"Companies can limit damage to their reputation by dealing openly with problems of labor code violations or environmental abuses.",opts:["True","False"],ans:0},
+      {q:"Stakeholder engagement for SR enhances accountability to stakeholders and overall business performance.",opts:["True","False"],ans:0},
+      {q:"The ISO 14001 Environmental Management System (EMS) will ensure that an organization has identified its significant environmental impacts.",opts:["True","False"],ans:0},
+      {q:"An ISO 14001 EMS will ensure that an organization is aware of all of the related laws, regulations and standards at the time of its registration audit.",opts:["True","False"],ans:0},
+      {q:"Engineers should not be held accountable for knowing which laws and regulations or industry standards relate to what their organization does.",opts:["True","False"],ans:1},
+      {q:"OHSAS 18001 Health and Safety Management System will ensure that employers are aware of hazards and risks that their employees are exposed to.",opts:["True","False"],ans:0},
+      {q:"ISO 26000 will provide international best practice guiding principles and framework for CSR and Sustainable Development.",opts:["True","False"],ans:0},
+      {q:"The principles of the G20 Montreal Consensus state that:",opts:["Globalization must be beneficial to all","There is a need for greater distribution of the benefits from globalization","The poor need to be shielded from the potential negative impact of globalization","All of the above"],ans:3},
+      {q:"Which of the following statements about sustainable development is true: (v2)",opts:["Sustainable development is about living off the capital","Sustainable development is about economic growth that maximizes shareholder value","Sustainable development is about meeting the needs of the present generation without compromising the ability of future generations to meet their own needs","Sustainable development is about economic growth at the expense of the ecological system","Sustainable development is about a balance between economic growth and the depletion of irreplaceable resources"],ans:2},
+      {q:"The World Wildlife Fund 'Living Planet Report': (v1)",opts:["Describes the changing state of global biodiversity and the pressure on the biosphere arising from the human consumption of natural resources","Reflects the health of the planet's ecosystems","Shows the extent of human demand on these ecosystems","Shows that we are using the planet's resources 25% faster than they can be renewed","All of the above"],ans:4},
+      {q:"The World Wildlife Fund 'Living Planet Report': (v2)",opts:["Confirms that we are using the planet's resources faster than they can be renewed","Our impact upon the planet has more than tripled since 1961","Our footprint now exceeds the world's ability to regenerate by about 25% (2003 data)","All of the above"],ans:3},
+      {q:"SR is about:",opts:["Knowing your stakeholders and their expectations","Measuring and reporting on stakeholder satisfaction","An organization wide commitment to stakeholder satisfaction","Having a systematic approach to continual improvement","All of the above"],ans:4},
+      {q:"Thanks to rapid advances in engineering and technology, there is a decline in: (v2)",opts:["The negative impact of business and society on the environment","Extreme poverty arising from the acceleration of globalization","Human rights violations by individuals, families, corporations and civil society organizations","None of the above"],ans:3},
+      {q:"The UN Global Compact is a voluntary initiative to promote sustainable development based on:",opts:["The UN Universal Declaration of Human Rights","The International Labor Organization (ILO) Declaration on Fundamental Principles and Rights at Work","Rio declaration on Environment and Development","All of the above"],ans:3},
+      {q:"Organizations need a Risk Management System because: (v2)",opts:["Competent employees take shortcuts and unknowingly take major risks","All organizations have one","To eliminate risks","It helps you find the guilty party when something goes wrong","All of the above"],ans:0},
+      {q:"An ISO 26000 SR will provide practical guidance related to:",opts:["Integrating and implementing SR throughout an organization and its sphere of influence including its supply chain","Identifying and engaging with stakeholders","Communicating commitments and performance relating to SR","The contribution of an organization to sustainable development","All of the above"],ans:4},
+      {q:"In order to be eligible for professional engineering status in Ontario, some minimum academic requirements must be met. Which of the following statements is NOT true? (v2)",opts:["Graduation from an engineering program","Graduation from an accredited engineering program in Canada","Graduation from a science program","Any background","Graduation from a technologist program"],ans:3},
+      {q:"Engineers may perform services outside of their areas of competence as long as they inform their employer or client of this fact: (v2)",opts:["If they do this work at night","If they work for the government","If the pay is good","If they work during their free time","None of the above"],ans:4},
+      {q:"Which of the following is an actual conflict of interest? (v2)",opts:["Serving on a codes-and-standards committee for your own industry sector","Voting in a public election on an environmental issue that directly affects your business","Developing a site plan for a highway construction project in your own home community","Accepting a coffee mug with one of your suppliers' business logo","None of the above"],ans:0},
+      {q:"According to the code of ethics, which of the following activities by a professional engineer would be considered unethical? (v2)",opts:["Reviewing the work on another P. Eng. with that member's consent","Providing consulting services","Signing plans prepared by an unknown persons","Providing free services for a charity","All of the above"],ans:2},
+      {q:"The following behavior may NOT be subject to discipline as a professional engineer in Ontario: (v2)",opts:["Professional misconduct","Negligence","Conviction of a serious criminal offense","Breach of the Code of Ethics","Incompetence"],ans:3},
+      {q:"Two years after being hired, you find yourself faced with an ethical dilemma in an engineering matter in a company that manufactures airplanes. Which of the following factors should be taken into account deciding the course of action to follow? (v2)",opts:["The clients of your company which are affected by the dilemma","The impact your decision can have on your company's public image","The effect of your decision on worker safety","The impact on the morale of occupational worker","All of the above"],ans:4},
+      {q:"As a licensed engineer in Ontario, your duty under the province's engineering code of ethics to another engineer who works for a multinational company that supplies components to your company is: (v2)",opts:["Equal to your duty to protecting the public welfare","Less than your duty to protecting the public welfare","Greater than your duty to protecting the public welfare","(a) and (b)","None of the above"],ans:1},
+      {q:"As a result of an engineer's duty to himself/herself, an engineer who works for a company as an employee: (v2)",opts:["Is permitted to dispute the company's requests","Should keep up to date with relevant emerging engineering codes","Should uphold the intent of the engineering code of ethics","(b) and (c)","All of the above"],ans:4},
+      {q:"Ethical dilemmas relating to engineering activities in telecommunications equipment production can arise during the following: (v2)",opts:["Choosing a supplier of electronic circuitry","Exploiting newly developed intellectual property in the form of an invention","Establishing a social club within the company","(a) and (b)","(b) and (c)"],ans:3},
+      {q:"From an engineering perspective, the following activities are usually inappropriate: (v2)",opts:["Making a specific bid selection because it will benefit the career of your spouse, who is not an engineer and is employed with another company","Actions that are intended to improve your company's internal processes and procedures","Accepting an expensive gift to make a certain decision","(a) and (c)","All of the above"],ans:3},
+      {q:"An engineer would be involved in professional misconduct if he/she: (v2)",opts:["Disciplines an engineer who reports to him/her without investigating the situation","Makes a decision when asked to do so regarding the sizing of a chemical reaction vessel in a petrochemical processing plant","Applies his/her engineering seal to an engineering circuit diagram for a combined media player and cell phone","(a) and (b)","(a) and (c)"],ans:0},
+      {q:"Which of the following factors should be taken into account in developing an action plan when faced with an ethical dilemma? (v2)",opts:["The effect on only some of the stakeholders affected by the dilemma","The circumstances surrounding the dilemma and relating to those involved","The details of the professional engineering code of ethics of relevance in regions unrelated to the dilemma","(b) and (c)","All of the above"],ans:1},
+      {q:"Ethical dilemmas relating to an engineering decision in biomedical laboratories can arise in the area of: (v2)",opts:["Safeguarding the intellectual property of those who develop a new treatment technology","Safeguarding the rights of human subjects involved in experimental studies","Safeguarding the rights of people treated with medical devices","(a) and (b)","All of the above"],ans:4},
+      {q:"The following conduct by an engineer would almost certainly be viewed as unethical by a tribunal that makes decisions on ethical correctness of actions taken by engineers: (v2)",opts:["Carefully balancing the manner in which company financial resources are allocated","Taking appropriate actions on an important risk to public safety","Theft of company supplies that are often used by the company, provided they are not too expensive (i.e., valued at less than $200)","(a) and (c)","All of the above"],ans:2},
+      {q:"Professional engineers who establish their own company: (v2)",opts:["Often spend much time dealing with decisions involving material and human resources as well as relations between people","Often experience high levels of stress due to their responsibilities","Are not permitted to deal with technical engineering details, since they are company owners","(a) and (b)","(a) and (c)"],ans:3},
+      {q:"Different parts of Ontario's Code of Ethics for engineers implies that an engineer should: (v2)",opts:["Not point out technical errors made by himself/herself","Exaggerate technical errors made by another engineer","Point out technical errors made by another engineer","Not point out technical errors of another engineer","(a) and (c)"],ans:2},
+      {q:"According to Ontario's Code of Ethics for engineers, an engineer is permitted to: (v2)",opts:["Explain technical issues to the public","Point out risks to the welfare of the public","Question another engineer's competence","Point out technical errors of another engineer","All of the above"],ans:4},
+      {q:"Giving a bribe is ethical if it is part of the culture of the company.",opts:["True","False"],ans:1},
+      {q:"If the impact of your decision causes harm, you were probably unethical.",opts:["True","False"],ans:0},
+      {q:"Organizations should be held accountable for the behavior of their suppliers.",opts:["True","False"],ans:0},
+      {q:"The private sector should accept more responsibility for what was the responsibility of governments because globalization is reducing the power of governments and increasing the power of the private sector.",opts:["True","False"],ans:1},
+      {q:"Being socially responsible is about making money and giving some away.",opts:["True","False"],ans:1},
+      {q:"A Canadian engineer responsible for the environmental impact of his or her organization in a developing country should apply the same environmental standards as those used in Canada.",opts:["True","False"],ans:0},
+      {q:"A Sustainability Report provides the framework for reporting on an organization's economic, environmental and social performance (Triple Bottom Line).",opts:["True","False"],ans:0},
+      {q:"You can never be accountable for harm caused by your decisions if you did not know your decisions would cause harm.",opts:["True","False"],ans:1},
+      {q:"Organizations should use their relative strength and position in their relationship with other organizations to promote positive outcomes including promoting SR throughout the supply chain.",opts:["True","False"],ans:0},
+      {q:"Canadian laws concerning workers' rights and safety ensure that workers civil, political and social, economic and cultural rights are met.",opts:["True","False"],ans:1},
+      {q:"Ethical behavior is behavior that is in accordance with the norms of behavior of the country you are living in.",opts:["True","False"],ans:1},
+      {q:"Ethical engineers always consider the impact that their designs (either products, processes or services) have on the environment or on employees.",opts:["True","False"],ans:0},
+      {q:"Avoid damage to and restore the natural environment.",opts:["True","False"],ans:0},
+      {q:"Canada is one of the world's three worst offenders in the most critical areas of the environment including per capita emissions of greenhouse gases, sulphur dioxide, carbon monoxide and volatile organic compounds, water and energy consumption, energy efficiency.",opts:["True","False"],ans:0},
+      {q:"Violation of human rights are increasing because of internationalization of armed conflicts and civil wars, terrorism, HIV/AIDS and other infectious diseases, environmental issues and natural disasters.",opts:["True","False"],ans:0},
+      {q:"Socially responsible organizations do not have to give special consideration to vulnerable groups because they are the responsibility of governments.",opts:["True","False"],ans:1},
+      {q:"Consumption of energy and other resources has been rising faster than the rate of population growth and faster than the capacity of the natural environment to absorb the impact of this consumption.",opts:["True","False"],ans:0},
+      {q:"Ethical organizations identify and manage risks.",opts:["True","False"],ans:0},
+      {q:"Our environmental footprint now exceeds the world's ability to regenerate by about 25%.",opts:["True","False"],ans:0},
+      {q:"Engaging with your stakeholders in an ethical and transparent way enhances accountability to stakeholders and overall business performance.",opts:["True","False"],ans:0},
+      {q:"An organization's responsibility for ethical labor practices only applies to the relationship of the organization with its direct employees.",opts:["True","False"],ans:1},
+      {q:"Organizations should know and respond to the needs of their community.",opts:["True","False"],ans:0},
+      {q:"Organizations should ensure that the principles of social responsibility that are addressed in their mission, vision, operating principles and strategy are integrated into their core processes and decision-making.",opts:["True","False"],ans:0},
+      {q:"Canada has significantly reduced child poverty in the last 20 years.",opts:["True","False"],ans:0},
+      {q:"Which of the following statements are true? (v2)",opts:["An engineer should respect international norms of behavior","Where national law significantly conflicts with international norms, he or she should strive to respect such norms","Where the national law is in conflict with international norms, and where not following these norms would have significant consequences, he or she should review the nature of activities within that jurisdiction","The engineer should seek to influence relevant organizations and authorities to remedy such conflicts","All of the above"],ans:4},
+      {q:"An organization is socially responsible when: (v2)",opts:["It accepts responsibility for the impacts of its decisions on society and the environment through ethical and transparent behavior","It contributes to sustainable development and the welfare of society","It contributes to sustainable development of its stakeholders","It is in compliance with applicable laws and is consistent with international norms of behavior","All of the above"],ans:4},
+      {q:"Ethical behavior includes: (v2)",opts:["Acts, omissions, risks and dependencies for which an individual or an organization is responsible to those with legitimate interest","The direct impact only, of decisions and activities on stakeholders","Respecting the rights of your employees for equitable treatment unless forbidden by law","None of the above"],ans:0},
+      {q:"Being socially responsible will: (v2)",opts:["Benefit society as well as the socially responsible organization","Enhance competitiveness if applied strategically","Always reduce risk","Show that 'doing good' and 'doing what is good for business' can be the same","All of the above"],ans:4},
+      {q:"ISO 26000 is being written to: (v2)",opts:["Provide practical guidance related to identifying and engaging with stakeholders","Increase confidence and satisfaction in organizations among their customers and other stakeholders","Be consistent with and not in conflict with existing documents, international treaties and conventions and existing ISO standards","Not be intended to reduce government's authority to address the Social Responsibility of organizations","All of the above"],ans:4},
+      {q:"The principles of social responsibility defined in ISO 26000 include: (v2)",opts:["Recognition of stakeholders and concerns","Transparency","Respect for fundamental human rights","Respect for diversity","All of the above"],ans:4},
+      {q:"Organizations are becoming more socially responsible because:",opts:["Their activities are subject to increased scrutiny by a wide variety of groups and individuals","Policies or practices applied by an organization in different locations can be readily compared","They can learn to be innovative in doing things and solving problems","Without urgent, aggressive steps to stop greenhouse gas emissions, climate change will cause devastating heat waves, floods, starvation and disease","All of the above"],ans:4},
+      {q:"In the past, engineers were named 'Civil Engineers' because they worked on engineering projects that included:",opts:["Engineering just roads, bridges, buildings, canals and dams","Engineering projects that were non-military in nature","Is Latin for concrete","All of the above","(a) and (b) above"],ans:1},
+      {q:"The Royal Commission of the Quebec Bridge Disaster found the following to be the main cause of the disaster:",opts:["Errors in judgement of the consulting and design engineer","Poor judgement of the president of the bridge company for appointing unqualified engineer on site","Inappropriate finances, time and negligence to complete the project properly","Ego of the consulting engineer","All of the above"],ans:4},
+      {q:"Which province in Canada has the most number of licenced professional engineers?",opts:["Quebec","Alberta","British Columbia","Ontario","Nova Scotia"],ans:3},
+      {q:"According to the licensing rules, what are the main qualities that an engineer must have in order to get their P. Eng. licence?",opts:["Education and experience","Knowledge of local practice, such as codes and by-laws","Communicate in the working language of the province or territory","Be of good character and knowledge of professional practice and ethics","All of the above"],ans:4},
+      {q:"In order to receive the designation: 'Consulting Engineer' in the province of Ontario from the PEO, you must satisfy which of the following requirements:",opts:["Be a licenced member of the PEO in good standing for at least 5 years","Be continuously engaged in private practice for at least 2 years","Pass (or be exempted from) exams prescribed by the PEO","All of the above","(a) and (b) above"],ans:3},
+      {q:"In response to a public complaint about an engineer, what are the 6 main causes for disciplinary action by the PEO?",opts:["Misconduct, incompetence, negligence","Breach of code of ethics, physical/mental incapacity, conviction of a serious offence","Incompetence, negligence, conduct unbecoming of a professional engineer","(a) and (b) above","(b) and (c) above"],ans:3},
+      {q:"In the 3 stages of the disciplinary process for an engineer:",opts:["The investigation committee and disciplinary committee are made up of the same licensed professional engineers","Both the investigation committee and disciplinary committee are not involved in stage 1, gathering evidence","The investigation committee and disciplinary committee are made up of the different licenced professional engineers","(a) and (b) above","(b) and (c) above"],ans:4},
+      {q:"A professional engineer is required to maintain competence and currency in their profession by:",opts:["Maintaining membership(s) in technical societies","Take continuing education courses to upgrade your skills","Read magazines and periodicals in your area of discipline","Participate in conferences and workshops in your area of discipline","All of the above"],ans:4},
+      {q:"Lifelong learning in engineering can be obtained by an engineer from a number of sources, these include:",opts:["Technical societies","Universities","Private institutions","Industry associations","All of the above"],ans:4},
+      {q:"Codes and Standards used in engineering are often written by the following organizations:",opts:["Technical societies","Industry associations","Universities and research institutions","All of the above","(a) and (b) above"],ans:0},
+      {q:"The PEO Code of Ethics implies that an engineer can:",opts:["Maliciously point out weakness of another engineer","Falsify information about another engineer's competence","Point out errors made by another engineer, especially when public safety is in jeopardy","Appear as an expert witness in court in any area of engineering","All of the above"],ans:2},
+      {q:"In the 4 ethical theories talked about in class, which of the following best describes Mill's Utilitarianism?",opts:["You have a fundamental duty to act in an ethical manner","You must achieve a 'golden mean' in balancing ethical dilemmas","Best course of action is a solution that produces the maximum benefit for the greatest number of people","(b) and (c) above","All of the above"],ans:2},
+      {q:"In the 4 ethical theories talked about in class, which of the following best describes Kant's Formalism?",opts:["You have a fundamental duty to act in an ethical manner","You must achieve a 'golden mean' in balancing ethical dilemmas","Best course of action is a solution that produces the maximum benefit for the greatest number of people","You have a fundamental right to life, dignity, liberty","PEO code of ethics"],ans:0},
+      {q:"In the 4 ethical theories talked about in class, which of the following best describes Locke's Rights Ethics?",opts:["You have a fundamental duty to act in an ethical manner","You must achieve a 'golden mean' in balancing ethical dilemmas","Best course of action is a solution that produces the maximum benefit for the greatest number of people","You have a fundamental right to life, dignity, liberty","PEO code of ethics"],ans:3},
+      {q:"In the 4 ethical theories talked about in class, which of the following best describes Aristotle's Virtue Ethics?",opts:["You have a fundamental duty to act in an ethical manner","You must achieve a 'golden mean' in balancing ethical dilemmas","Best course of action is a solution that produces the maximum benefit for the greatest number of people","You have a fundamental right to life, dignity, liberty","PEO code of ethics"],ans:1},
+      {q:"Metrolinx is building the Union-Pearson rail link to bring people from the airport to Union station via a dedicated direct powered train. Although this will expose people living in the Weston and Junction areas of Toronto to more pollution, using tax money to build this line is an example of:",opts:["Mill's Utilitarianism","Kant's Formalism","Locke's Rights Ethics","Aristotle's Virtue Ethics","None of the above"],ans:0},
+      {q:"The Canadian Charter of Rights and Freedoms embodies many of the same concepts of this ethical theory:",opts:["Mill's Utilitarianism","Kant's Formalism","Locke's Rights Ethics","Aristotle's Virtue Ethics","None of the above"],ans:2},
+      {q:"In deciding on the design of the new Ryerson Student Learning Center being built on Gould and Yonge Street, the Ryerson building committee most likely applied this ethical theory:",opts:["Mill's Utilitarianism","Kant's Formalism","Locke's Rights Ethics","Aristotle's Virtue Ethics","None of the above"],ans:3},
+      {q:"Ethical problems relating to engineering activities in companies that manufacture compressed gas cylinders are likely to arise during:",opts:["The selection of a supplier of pressure relief valves, where the engineer making the decision does so in an unbiased and reasonable manner","The selection of a supplier of pressure relief valves, where the engineer making the decision does so based on reasonable engineering factors but where the choice is likely to be perceived as biased","The selection of a supplier of pressure relief valves, where the engineer making the decisions does so while biased by an interest that can benefit a relative","The selection of a supplier of pressure relief valves, where the engineer making the decision does so following precisely the approved procedures and criteria stipulated by the engineer's company","(b) and (c)"],ans:4},
+      {q:"Consider the code of ethics of the engineering society IEEE and the provincial association PEO:",opts:["Both focus on licensing in the electrical and electronics engineering field","Both focus on licensing in the province of Ontario","There are some similarities in the two codes of ethics","There are no differences in the two codes of ethics","(b) and (c)"],ans:2},
+      {q:"An engineer who takes on an administrative management position for her company:",opts:["Is permitted to participate in and oversee engineering activities","Is permitted to participate and oversee design activities","Is permitted to participate and oversee non-engineering activities","(a) and (b)","All of the above"],ans:4},
+      {q:"Of the duties of the engineer alluded to in PEO's engineering code of ethics, which is considered to be of paramount importance?",opts:["Duty to subordinates who work under your guidance","Duty to society","Duty to self","Duty to suppliers of raw materials used in your company","Duty to your manager"],ans:1},
+      {q:"An engineer finds himself faced with a serious ethical dilemma in an engineering matter within a branch office of his company. Which of the following factors should he take into account in deciding the course of action to follow?",opts:["The impact his decision can have on his company's engineering and non-engineering staff members","The impact his decision can have on only his company's engineering staff members","The impact his decision can have on only his company's engineering staff members who are employed at the branch office","(b) and (c)","All of the above"],ans:0},
+      {q:"An engineer who quits a company in order to establish and run her own engineering company is likely to find herself facing:",opts:["Fewer ethical dilemmas than when she was working at her past company as an engineer","More ethical dilemmas than when she was working at her past company as an engineer","Fewer ethical dilemmas than other engineers who work at her past company as engineers","More ethical dilemmas than other engineers who work at her past company as engineers","(b) and (d)"],ans:4},
+      {q:"A mechanical product is found to have a structural problem that causes 46 serious injuries in the first six months after it goes on sale to the public. A prudent course of action would be to:",opts:["Recall the products that have been sold so that repairs can be made to correct the structural problem","Recall the products that have been sold so that repairs can be made to correct the structural problem, and offer the owners of products that have been sold financial compensation","Correct the structural problem so that the reason for the mechanical product causing injuries is eradicated","(a) and (b)","All of the above"],ans:4},
+      {q:"Consider two licenced engineers in Ontario, who work for different companies. The duty of Engineer A to Engineer B:",opts:["Exceeds Engineer A's duty to another engineer who works for Engineer A's company","Is below the engineer's duty to another engineer who works for Engineer A's company","Exceeds Engineer A's duty to protect the public safety","Is below Engineer A's duty to protect the public safety","(b) and (d)"],ans:3},
+      {q:"An experienced licensed engineer has had an engineering seal for more than two decades. A charge of professional misconduct could reasonably be made if the licensed engineer:",opts:["Applies the engineering seal to an engineering drawing without reviewing it","Applies the engineering seal to an engineering drawing that is complete and properly done","Applies the engineering seal to an engineering drawing that is complete, except it is lacking one part","(a) and (c)","All of the above"],ans:3},
+      {q:"An engineer is an engineering manager in a health product company, which relies in part on public donations. As a consequence of the code of ethics in the province where the engineer works, the engineer:",opts:["Can dispute orders made by the president of the company","Can dispute orders made by the president of the company, but only when they endanger the public welfare","Can dispute requests made by donors who provide money to the company through donations","(b) and (c)","All of the above"],ans:3},
+      {q:"There is evidence that climate change will result in:",opts:["An increased frequency and intensity of storms","Greater droughts and floods to exacerbate food production and distribution problems, increasing hunger.","Increase in hot days, causing an increase in heat stress related health problems, especially for children and the elderly","Deaths from natural disaster, especially in developing countries.","All of the Above"],ans:4},
+      {q:"Which of the following statements are true: (v2)",opts:["Canada's GHG emissions are higher than our KYOTO commitment to be 6% below 1998 levels","It is not ethical to give or accept bribes even if it is the only way you can continue to operate in a country","Stakeholders engagement is good for an organization","An engineer should know what the rights and risks of harm to all of his or her stakeholders,","All of the Above"],ans:4},
+      {q:"The most common complaint about Globalization is that it widens the gap between the rich and the poor.",opts:["True","False"],ans:0},
+      {q:"Organizational governance is the system by which an organization makes and implements decisions in pursuit of its objectives.",opts:["True","False"],ans:0},
+      // Scenario Q216-220
+      {q:"[Scenario: Marketwise Pipe Seminar] If you were an executive at Marketwise, how would you respond to Susan's suggestion?",opts:["Not be concerned at all","Be concerned that providing a free seminar and associated complimentary activities could be construed as obligating attendees to buy products from Marketwise Pipe Manufacturing Company","Be concerned that simply offering a free seminar intended to educate potential clients about current advances in piping is potentially unethical","(b) and (c)","None of the above"],ans:3},
+      {q:"[Scenario: Marketwise Pipe Seminar] How should Terry respond to the invitation?",opts:["Be concerned that simply attending a seminar to learn about advances in piping is potentially unethical","Ensure that attending the free seminar and associated complimentary activities in no way obligates him to buy products from Marketwise Pipe Manufacturing Company now or in the future","Not be concerned at all","(a) and (b)","None of the above"],ans:1},
+      {q:"[Scenario: Marketwise Pipe Seminar] Terry's concern about a potential conflict of interest is:",opts:["Not relevant because he is new to the area","Only relevant because if he has a job presently, since he can have no conflict of interest if he is unemployed","Only relevant because if he agrees to give preference to Pipe Manufacturing Company because of attending","(b) and (c)","None of the above"],ans:2},
+      {q:"[Scenario: Marketwise Pipe Seminar] The potential conflict of interest mentioned in the case study is attributable to the fact that:",opts:["Engineers should know about advances in piping without attending the type of seminar offered by Marketwise Pipe Manufacturing Company","Marketwise Pipe Manufacturing Company is offering complimentary attendance only to a limited number of local engineers","The seminar will provide opportunities for attendees to network with other engineers","All of the above","None of the above"],ans:4},
+      {q:"[Scenario: Marketwise Pipe Seminar] In the future, Terry actually purchases pipes from Marketwise Pipe Manufacturing Company:",opts:["He is not in violation of the PEO Code of Ethics if he did so because it was the most beneficial option on his engineering judgement","He is in violation of the PEO Code of Ethics, even if he did so because it was the most beneficial option in his engineering judgement, because he learned about advances in piping at the seminar","He is clearly in violation of the PEO Code of Ethics","(b) and (c)","None of the above"],ans:0},
+      // Scenario Q221-225
+      {q:"[Scenario: Bridge Contract] If you are a principal in the Allied Corporation, you should:",opts:["Express your concerns to all stakeholders involved in the proposal process, with the request that assurances be made that the safety of the public will not be jeopardized","Quit your job and try to get one with the O'Leary Company","Launch a lawsuit against Mikie Incorporated for putting forward such a high-cost proposal","All of the above","None of the above"],ans:0},
+      {q:"[Scenario: Bridge Contract] If the Allied Corporation and Mikie Incorporated file a protest with the agency, how would you respond if you were a principal with the O'Leary Company?",opts:["Explain how the qualifications of your company were vetted by the provincial agency and deemed acceptable for inclusion in the three finalists","Explain that the costs of your company's bid were kept as low as reasonably possible because the provincial agency stated cost would be a significant factor","Explain how the project can be done safely and to proper engineering standards for the cost your company put forward in its bid","(a) and (c)","All of the above"],ans:3},
+      {q:"[Scenario: Bridge Contract] Should the provincial agency have accepted this bid after maintaining that cost would not be the overriding factor?",opts:["Yes, if all relevant factors were considered carefully and fairly in picking the winning bid","Yes, if the bid was the best in overall terms","No, because the bid had the lowest cost","No, even if the bid was the best in overall terms because it nonetheless had the lowest cost","(a) and (b)"],ans:4},
+      {q:"[Scenario: Bridge Contract] The stipulation by the provincial agency that cost will be a significant factor in evaluating bids but not necessarily the deciding factor:",opts:["Is unethical because it encourages 'cutting corners' in designs to achieve the lowest bid","Is ethical because it encourages 'containing costs' in designs to achieve a low bid while still meeting the design objectives","All the bidding companies can win the competition if they can achieve the lowest cost bid","Puts the safety of the public at risk","All of the above"],ans:4},
+      {q:"[Scenario: Bridge Contract] What information would be relevant to your ethics assessment of this case?",opts:["The engineering competency of the bidding firms","The salaries paid to the presidents of the bidding firms over the last year","How public safety is addressed in the proposals","(a) and (c)","All of the above"],ans:3},
+      // Scenario Q226-230
+      {q:"[Scenario: Engineer Alpha & Fishing Trip] Engineer Alpha can:",opts:["Accept the trip, he selected the valves without knowledge of this invitation","Contact his supervisor and ask for permission in accepting the trip","He cannot accept such a big gift","If he accepts the gift, the public perception will be that he was not behaving ethically","Both (c) and (d)"],ans:4},
+      {q:"[Scenario: Engineer Alpha] If engineer Alpha accepts the trip:",opts:["His behavior is unlawful and disgraceful","He is guilty of professional misconduct","He is endangering the public","Maybe in breach of the Code of Ethics","None of the above"],ans:3},
+      {q:"[Scenario: Engineer Alpha] If engineer Alpha is taking the trip, he is:",opts:["Acting as a faithful agent for his employer","Acting in the public interest","Acting in his own interest","Maybe perceived as a conflict of interest","Both (c) and (d)"],ans:4},
+      {q:"[Scenario: Engineer Alpha] In judging the above case, which of the code of ethics paragraphs apply?",opts:["4","7.i","7.iv","(a) and (c)","8"],ans:3},
+      {q:"[Scenario: Engineer Alpha — Seminar version] If the trip invitation was replaced by a seminar at a local hotel followed by a cocktail reception and dinner. Alpha is going to the seminar. His behavior is:",opts:["Unethical, because by attending the free seminar, he will recommend the product","Attending the free seminar does not compromise the engineer's independent professional judgement","Ethical, because cocktail reception and a dinner immediately following the seminar are courtesy provided to engineers in a geographical area","Engineer Alpha is accepting an opportunity to become educated on a particular topic","(b), (c) and (d)"],ans:4},
+      // Scenario Q231-235
+      {q:"[Scenario: ABC Parts] Omega has an ethical dilemma relating to the following paragraphs of the Code of Ethics:",opts:["1.i","1.iii","3","7.i","All of the above"],ans:4},
+      {q:"[Scenario: ABC Parts] Omega is asked to sign a report verifying that the specifications for the part have been met. Which one of the following actions does NOT violate the Code of Ethics?",opts:["Omega is deciding that he will not sign the report, knowing that a cheaper part have been produced","Omega is signing the report at the indication of his boss Sigma","Omega is signing the report and placed an anonymous phone call to Good Engineering Company, informing about the changes","Omega is taking a sick leave, in order to not sign the report","None of the above"],ans:0},
+      {q:"[Scenario: ABC Parts] Omega refuses to sign the report. However, Sigma persuades another engineer, Theta, to sign the report. The cheaper parts are shipped to Good Engineering Company:",opts:["The company ABC is committing fraud","Both engineers Sigma and Theta are acting unethically","Both engineers Sigma and Theta are breaking the law","By acting in the interest of increasing profit illegally, ABC company is jeopardizing its future","All of the above"],ans:4},
+      {q:"[Scenario: ABC Parts] In judging the above case, which of the ethics theory will justify Omega's decision to not sign the report?",opts:["Duty ethics","Rights ethics","Utilitarianism ethics","Virtue ethics","All of the above"],ans:4},
+      {q:"[Scenario: ABC Parts] Replacing the metal used in fabrication of the parts with a cheaper alloy, both ABC company and its engineers:",opts:["May be vicariously liable","Are committing fraud","Are breaking the contract","Are behaving unethically","All of the above"],ans:4},
+      // Scenario Q236-241
+      {q:"[Scenario: Engineer Kappa / Building Permit] When engineer Kappa checked the drawings for structural loadings:",opts:["He was correct to stamp all drawings","He was supposed to check the conformity to Ontario Building Code","He was responsible for all the information contained in the drawings","Both (b) and (c)"],ans:3},
+      {q:"[Scenario: Engineer Kappa] The proposed building was never built:",opts:["This fact has no bearing when evaluating engineer Kappa's behavior","If the building was not built, nobody is at fault","Omicron was not qualified to check the plans","None of the above"],ans:0},
+      {q:"[Scenario: Engineer Kappa] Using the professional engineer stamp on all drawings was in violation of the code of ethics, specifically:",opts:["2.iii","1.v","4","3","7.iii"],ans:1},
+      {q:"[Scenario: Engineer Kappa] What if engineer Kappa were diligent and had stamped only the structural drawings and had made a clear statement on all other drawings that only the structural checking was completed by him?",opts:["Would not have made any difference in judging the case","Would satisfy that he was doing his duty to the best of his knowledge in structural engineering","Would be judged as ethical behavior","Both (b) and (c)","None of the above"],ans:3},
+      {q:"[Scenario: Engineer Kappa] If the building had been built and the drawings stamped by engineer Kappa submitted in construction:",opts:["The public safety might have been endangered","The owner of the building would have been in violation of Ontario Building Code","Liability in law might have occurred","All of the above","None of the above"],ans:3},
+      {q:"[Scenario: Engineer Kappa] The drawings were completed by a foreign firm (USA):",opts:["The laws in Canada prohibit the usage of foreign firms; the project must be done by a Canadian firm","The drawings must conform with rules and regulations in the jurisdiction for which they are intended to be used","Engineer Kappa was not allowed to seal drawings done by a foreign firm","A professional engineer seal on a drawing implies that the person that put the seal there has checked the drawing for conformity with local statutes and regulations","Both (b) and (d)"],ans:4}
+    ]
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+const userAnswers = {}; // key: "setId-qIndex", val: optionIndex
+let submitted = false;
+let activeSet = 'set1';
+let activeFilter = 'all';
+
+// ============================================================
+// BUILD UI
+// ============================================================
+function buildTabs() {
+  const bar = document.getElementById('tabBar');
+  bar.innerHTML = '';
+  SETS.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (s.id === activeSet ? ' active' : '');
+    btn.textContent = s.label;
+    btn.onclick = () => { activeSet = s.id; buildTabs(); renderQuestions(); };
+    bar.appendChild(btn);
+  });
+  // "All" tab
+  const allBtn = document.createElement('button');
+  allBtn.className = 'tab-btn' + (activeSet === 'all' ? ' active' : '');
+  allBtn.textContent = 'All Sets';
+  allBtn.onclick = () => { activeSet = 'all'; buildTabs(); renderQuestions(); };
+  bar.insertBefore(allBtn, bar.firstChild);
+}
+
+function getActiveQuestions() {
+  if (activeSet === 'all') {
+    return SETS.flatMap(s => s.questions.map((q, i) => ({...q, setId: s.id, setLabel: s.label, idx: i})));
+  }
+  const s = SETS.find(x => x.id === activeSet);
+  return s.questions.map((q, i) => ({...q, setId: s.id, setLabel: s.label, idx: i}));
+}
+
+function getAnswerKey(q) { return `${q.setId}-${q.idx}`; }
+
+function renderQuestions() {
+  const wrap = document.getElementById('questionsWrap');
+  const empty = document.getElementById('emptyState');
+  wrap.innerHTML = '';
+
+  let allQ = getActiveQuestions();
+
+  // Apply filter
+  if (submitted && activeFilter !== 'all') {
+    allQ = allQ.filter(q => {
+      const key = getAnswerKey(q);
+      const ua = userAnswers[key];
+      if (activeFilter === 'unanswered') return ua === undefined;
+      if (activeFilter === 'correct') return ua !== undefined && ua === q.ans;
+      if (activeFilter === 'wrong') return ua !== undefined && ua !== q.ans;
+      return true;
+    });
+  } else if (!submitted && activeFilter === 'unanswered') {
+    allQ = allQ.filter(q => userAnswers[getAnswerKey(q)] === undefined);
+  }
+
+  if (allQ.length === 0) { empty.style.display = 'block'; } else { empty.style.display = 'none'; }
+
+  const setLabel = activeSet !== 'all' ? '' : null;
+
+  allQ.forEach((q, displayIdx) => {
+    const key = getAnswerKey(q);
+    const userAns = userAnswers[key];
+
+    let cardClass = 'question-card';
+    if (submitted) {
+      if (userAns === undefined) cardClass += ' skipped';
+      else if (userAns === q.ans) cardClass += ' correct';
+      else cardClass += ' wrong';
+    }
+
+    const setTag = activeSet === 'all' ? `<span style="color:var(--muted);font-size:11px;margin-left:4px;">[${q.setLabel}]</span>` : '';
+
+    let resultIcon = '';
+    if (submitted) {
+      if (userAns === undefined) resultIcon = '<span class="result-icon" style="display:inline;color:var(--unanswered)">—</span>';
+      else if (userAns === q.ans) resultIcon = '<span class="result-icon" style="display:inline;color:var(--correct)">✓</span>';
+      else resultIcon = '<span class="result-icon" style="display:inline;color:var(--wrong)">✗</span>';
+    }
+
+    const optHtml = q.opts.map((opt, oi) => {
+      let cls = 'option-label';
+      if (submitted) {
+        if (oi === q.ans) cls += ' option-correct';
+        else if (userAns === oi && oi !== q.ans) cls += ' option-wrong';
+      } else {
+        if (userAns === oi) cls += ' selected';
+      }
+      const letter = String.fromCharCode(97 + oi);
+      return `<label class="${cls}" data-key="${key}" data-opt="${oi}">
+        <input type="radio" name="${key}" value="${oi}" ${userAns === oi ? 'checked' : ''} ${submitted ? 'disabled' : ''}>
+        <span class="option-letter">${letter}</span>
+        <span>${opt}</span>
+      </label>`;
+    }).join('');
+
+    wrap.innerHTML += `<div class="${cardClass}" id="card-${key}">
+      <div class="question-header">
+        <span class="q-number">Q${q.idx + 1}${setTag}</span>
+        <span class="q-text">${q.q}</span>
+        ${resultIcon}
+      </div>
+      <div class="options-list">${optHtml}</div>
+    </div>`;
+  });
+
+  // Attach listeners
+  wrap.querySelectorAll('.option-label').forEach(lbl => {
+    lbl.addEventListener('click', () => {
+      if (submitted) return;
+      const key = lbl.dataset.key;
+      const opt = parseInt(lbl.dataset.opt);
+      userAnswers[key] = opt;
+      // Update UI for this question
+      wrap.querySelectorAll(`[data-key="${key}"]`).forEach(l => l.classList.remove('selected'));
+      lbl.classList.add('selected');
+      updateProgress();
+    });
+  });
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const all = getActiveQuestions();
+  const answered = all.filter(q => userAnswers[getAnswerKey(q)] !== undefined).length;
+  document.getElementById('answeredCount').textContent = answered;
+  document.getElementById('totalCount').textContent = all.length;
+
+  // Global count for header
+  const totalAll = SETS.flatMap(s => s.questions).length;
+  const answeredAll = Object.keys(userAnswers).length;
+  document.getElementById('questionCount').textContent = `${totalAll} questions across ${SETS.length} sets`;
+}
+
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderQuestions();
+}
+
+// ============================================================
+// SUBMIT
+// ============================================================
+function submitQuiz() {
+  submitted = true;
+
+  const allQ = SETS.flatMap(s => s.questions.map((q, i) => ({...q, setId: s.id, idx: i})));
+  let correct = 0, wrong = 0, skipped = 0;
+  allQ.forEach(q => {
+    const key = getAnswerKey(q);
+    const ua = userAnswers[key];
+    if (ua === undefined) skipped++;
+    else if (ua === q.ans) correct++;
+    else wrong++;
+  });
+
+  const answered = correct + wrong;
+  const pct = answered > 0 ? Math.round((correct / allQ.length) * 100) : 0;
+
+  // Show banner
+  const banner = document.getElementById('resultsBanner');
+  banner.style.display = 'block';
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rSkipped').textContent = skipped;
+  document.getElementById('rPct').textContent = pct + '%';
+  document.getElementById('resultsMsg').textContent =
+    pct >= 80 ? '🎉 Great work — you\'re well prepared!' :
+    pct >= 60 ? '📚 Good effort — review the highlighted questions.' :
+    '💪 Keep studying — go through the wrong answers carefully.';
+
+  // Score badge
+  document.getElementById('scoreBadge').style.display = 'flex';
+  document.getElementById('scoreText').textContent = `${correct}/${allQ.length} (${pct}%)`;
+
+  renderQuestions();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// ============================================================
+// CLEAR
+// ============================================================
+function clearAll() {
+  if (!confirm('Clear all answers and start over?')) return;
+  for (const k in userAnswers) delete userAnswers[k];
+  submitted = false;
+  activeFilter = 'all';
+  document.querySelectorAll('.filter-chip').forEach((c, i) => {
+    c.classList.toggle('active', i === 0);
+  });
+  document.getElementById('resultsBanner').style.display = 'none';
+  document.getElementById('scoreBadge').style.display = 'none';
+  renderQuestions();
+}
+
+function jumpToFirst() {
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// Scroll to top button
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('scrollTopBtn');
+  btn.style.display = window.scrollY > 400 ? 'flex' : 'none';
+});
+
+// ============================================================
+// INIT
+// ============================================================
+buildTabs();
+renderQuestions();
+</script>
+</body>
+</html>

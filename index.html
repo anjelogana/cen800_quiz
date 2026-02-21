@@ -3,551 +3,1968 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CEN800 Review Quiz - Complete</title>
+<title>Engineering Law — MCQ Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f1117;
-    --surface: #1a1d27;
-    --surface2: #21253a;
-    --accent: #6c63ff;
-    --accent2: #9d8fff;
-    --green: #22c55e;
-    --red: #ef4444;
-    --text: #e2e8f0;
-    --text-muted: #94a3b8;
-    --border: #2d3348;
-    --radius: 12px;
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1c2030;
+    --border: #2a2f3f;
+    --accent: #e8c547;
+    --accent2: #4facfe;
+    --correct: #3dd68c;
+    --wrong: #f06a6a;
+    --text: #d8dce8;
+    --muted: #6b7494;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'Space Mono', monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-family: var(--font-mono);
     min-height: 100vh;
-    padding: 20px;
-  }
-  #app { max-width: 820px; margin: 0 auto; }
-
-  /* HEADER */
-  .header { text-align: center; padding: 40px 20px 30px; }
-  .header h1 {
-    font-size: 2.2rem;
-    font-weight: 800;
-    background: linear-gradient(135deg, var(--accent2), #c4b5fd);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 8px;
-  }
-  .header p { color: var(--text-muted); font-size: 1rem; }
-
-  /* HOME SCREEN */
-  #home { display: block; }
-  .set-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 30px 0; }
-  .set-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 28px 22px;
-    cursor: pointer;
-    transition: all 0.2s;
-    position: relative;
-    overflow: hidden;
-  }
-  .set-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, var(--accent), transparent);
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-  .set-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .set-card:hover::before { opacity: 0.07; }
-  .set-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
-  .set-card p { color: var(--text-muted); font-size: 0.88rem; }
-  .set-card .count {
-    display: inline-block;
-    margin-top: 14px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 3px 12px;
-    font-size: 0.8rem;
-    color: var(--accent2);
-    font-weight: 600;
-  }
-  .set-card.active { border-color: var(--accent); background: #1e2040; }
-
-  .options-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 10px 0 24px; justify-content: center;}
-  .options-row label { color: var(--text-muted); font-size: 0.9rem; }
-  select {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 0.9rem;
-  }
-  .start-btn {
-    display: block;
-    width: 100%;
-    max-width: 300px;
-    margin: 20px auto;
-    padding: 14px;
-    background: linear-gradient(135deg, var(--accent), #8b5cf6);
-    color: white;
-    border: none;
-    border-radius: var(--radius);
-    font-size: 1.05rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: opacity 0.2s;
-  }
-  .start-btn:hover { opacity: 0.9; }
-
-  /* QUIZ SCREEN */
-  #quiz { display: none; }
-  .quiz-topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .quiz-info { color: var(--text-muted); font-size: 0.9rem; }
-  .quiz-info strong { color: var(--text); }
-  .progress-bar-wrap {
-    background: var(--surface);
-    border-radius: 99px;
-    height: 6px;
-    margin-bottom: 24px;
-    overflow: hidden;
-  }
-  .progress-bar {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent), #8b5cf6);
-    border-radius: 99px;
-    transition: width 0.3s ease;
-  }
-
-  .q-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 28px 24px;
-    margin-bottom: 16px;
-  }
-  .q-num { font-size: 0.78rem; color: var(--accent2); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
-  .q-text { font-size: 1.05rem; line-height: 1.65; font-weight: 500; margin-bottom: 22px; }
-  .options { display: flex; flex-direction: column; gap: 10px; }
-  .opt-btn {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 13px 16px;
-    cursor: pointer;
-    text-align: left;
-    color: var(--text);
-    font-size: 0.95rem;
-    line-height: 1.5;
-    transition: all 0.15s;
-    width: 100%;
-  }
-  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #1e2040; }
-  .opt-btn .letter {
-    min-width: 26px;
-    height: 26px;
-    background: var(--border);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.8rem;
-    font-weight: 700;
-    flex-shrink: 0;
-    margin-top: 1px;
-  }
-  .opt-btn.correct { border-color: var(--green); background: rgba(34,197,94,0.08); }
-  .opt-btn.correct .letter { background: var(--green); color: #000; }
-  .opt-btn.wrong { border-color: var(--red); background: rgba(239,68,68,0.08); }
-  .opt-btn.wrong .letter { background: var(--red); color: #fff; }
-  .opt-btn:disabled { cursor: default; opacity: 0.85; }
-
-  .feedback {
-    display: none;
-    margin-top: 16px;
-    padding: 12px 16px;
-    border-radius: 10px;
-    font-size: 0.92rem;
-    font-weight: 600;
-  }
-  .feedback.correct { background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
-  .feedback.wrong { background: rgba(239,68,68,0.1); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
-
-  .nav-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
-  .nav-btn {
-    padding: 11px 24px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .nav-btn:hover { border-color: var(--accent); }
-  .nav-btn.primary { background: linear-gradient(135deg, var(--accent), #8b5cf6); border: none; color: white; }
-  .nav-btn.primary:hover { opacity: 0.9; }
-  .nav-btn:disabled { opacity: 0.4; cursor: default; }
-
-  /* RESULTS */
-  #results { display: none; }
-  .results-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 40px 30px;
-    text-align: center;
-    margin-bottom: 24px;
-  }
-  .score-circle {
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    margin: 0 auto 20px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    border: 4px solid;
+    padding: 0 16px 80px;
   }
-  .score-circle.pass { border-color: var(--green); background: rgba(34,197,94,0.08); }
-  .score-circle.fail { border-color: var(--red); background: rgba(239,68,68,0.08); }
-  .score-circle .pct { font-size: 2.2rem; font-weight: 800; }
-  .score-circle.pass .pct { color: var(--green); }
-  .score-circle.fail .pct { color: var(--red); }
-  .score-circle small { font-size: 0.75rem; color: var(--text-muted); }
-  .stats { display: flex; justify-content: center; gap: 30px; margin-top: 20px; flex-wrap: wrap; }
-  .stat .val { font-size: 1.6rem; font-weight: 800; }
-  .stat .val.c { color: var(--green); }
-  .stat .val.w { color: var(--red); }
-  .stat label { font-size: 0.8rem; color: var(--text-muted); display: block; }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+  }
+  header {
+    width: 100%;
+    max-width: 780px;
+    padding: 36px 0 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .logo-line { display: flex; align-items: baseline; gap: 14px; margin-bottom: 5px; }
+  h1 { font-family: var(--font-head); font-weight: 800; font-size: clamp(20px, 4vw, 32px); color: #fff; }
+  .tag { background: var(--accent); color: #0d0f14; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 2px; letter-spacing: 1.5px; }
+  .subtitle { color: var(--muted); font-size: 11px; }
 
-  .review-list { display: flex; flex-direction: column; gap: 12px; }
-  .review-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
-  .review-item.wrong-item { border-color: rgba(239,68,68,0.4); }
-  .review-q { font-size: 0.93rem; font-weight: 500; margin-bottom: 10px; }
-  .review-tag { display: inline-block; border-radius: 6px; padding: 2px 10px; font-size: 0.78rem; font-weight: 700; margin-bottom: 8px; }
-  .review-tag.c { background: rgba(34,197,94,0.15); color: var(--green); }
-  .review-tag.w { background: rgba(239,68,68,0.12); color: var(--red); }
-  .review-ans { font-size: 0.88rem; color: var(--text-muted); }
-  .review-ans span { color: var(--text); font-weight: 600; }
+  #stats-bar {
+    width: 100%; max-width: 780px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; margin-bottom: 22px;
+  }
+  .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; text-align: center; }
+  .stat-val { font-family: var(--font-head); font-weight: 800; font-size: 24px; color: #fff; line-height: 1; margin-bottom: 3px; }
+  .stat-val.green { color: var(--correct); }
+  .stat-val.red { color: var(--wrong); }
+  .stat-val.yellow { color: var(--accent); }
+  .stat-label { font-size: 9px; color: var(--muted); letter-spacing: 1px; }
 
-  .back-btn { color: var(--text-muted); cursor: pointer; font-size: 0.9rem; background: none; border: none; margin-bottom: 20px; }
-  .back-btn:hover { color: var(--text); }
+  #progress-wrap { width: 100%; max-width: 780px; margin-bottom: 18px; }
+  #progress-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 7px; }
+  #progress-bar-outer { background: var(--surface2); border-radius: 99px; height: 5px; overflow: hidden; }
+  #progress-bar-inner { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 99px; transition: width 0.4s ease; }
+
+  #controls { width: 100%; max-width: 780px; display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+  .ctrl-btn {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    padding: 7px 16px; border-radius: 4px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); cursor: pointer; transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  #filter-bar { width: 100%; max-width: 780px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .filter-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+  .chip {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    padding: 4px 13px; border-radius: 99px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--accent2); color: var(--accent2); }
+  .chip.active { border-color: var(--accent2); color: var(--accent2); background: rgba(79,172,254,0.1); }
+
+  #mode-bar { width: 100%; max-width: 780px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .mode-btn {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    padding: 8px 18px; border-radius: 4px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); cursor: pointer; transition: all 0.15s;
+  }
+  .mode-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mode-btn.active { border-color: var(--accent); color: #0d0f14; background: var(--accent); }
+  .reset-btn { border-color: rgba(240,106,106,0.4) !important; color: var(--wrong) !important; }
+  .reset-btn:hover { background: rgba(240,106,106,0.12) !important; border-color: var(--wrong) !important; }
+
+  #card-container { width: 100%; max-width: 780px; }
+  #card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  #card-header {
+    background: var(--surface2); padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  #card-num { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  #card-streak { font-size: 11px; color: var(--accent); font-weight: 700; }
+
+  #question-text {
+    padding: 26px 26px 20px;
+    font-family: var(--font-head); font-weight: 600;
+    font-size: clamp(14px, 2.2vw, 17px); line-height: 1.65; color: #fff;
+  }
+
+  #options-grid { display: flex; flex-direction: column; gap: 10px; padding: 0 22px 22px; }
+
+  .option {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 18px; border-radius: 7px;
+    border: 1.5px solid var(--border); background: var(--surface2);
+    cursor: pointer; transition: all 0.15s; text-align: left;
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: var(--text);
+    width: 100%;
+  }
+  .option:hover:not(.disabled) { border-color: var(--accent2); color: #fff; background: rgba(79,172,254,0.07); }
+  .option.disabled { cursor: default; }
+  .option.correct { border-color: var(--correct) !important; background: rgba(61,214,140,0.1) !important; color: #fff !important; }
+  .option.wrong-pick { border-color: var(--wrong) !important; background: rgba(240,106,106,0.1) !important; color: #fff !important; }
+  .option.show-correct { border-color: var(--correct) !important; background: rgba(61,214,140,0.06) !important; }
+
+  .opt-letter {
+    flex-shrink: 0; width: 26px; height: 26px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    background: var(--border); color: var(--muted);
+    transition: all 0.15s;
+  }
+  .option.correct .opt-letter { background: var(--correct); color: #0d0f14; }
+  .option.wrong-pick .opt-letter { background: var(--wrong); color: #fff; }
+  .option.show-correct .opt-letter { background: rgba(61,214,140,0.3); color: var(--correct); }
+
+  #feedback-bar {
+    display: none; margin: 0 22px 18px;
+    padding: 12px 16px; border-radius: 7px;
+    font-size: 12px; line-height: 1.5;
+  }
+  #feedback-bar.correct-fb { background: rgba(61,214,140,0.1); border-left: 3px solid var(--correct); }
+  #feedback-bar.wrong-fb { background: rgba(240,106,106,0.1); border-left: 3px solid var(--wrong); }
+  #feedback-title { font-weight: 700; font-size: 11px; letter-spacing: 1px; margin-bottom: 5px; }
+  #feedback-bar.correct-fb #feedback-title { color: var(--correct); }
+  #feedback-bar.wrong-fb #feedback-title { color: var(--wrong); }
+  #feedback-text { color: var(--text); font-size: 11px; }
+
+  #btn-next {
+    display: none; margin: 0 22px 22px;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    padding: 13px; width: calc(100% - 44px);
+    background: var(--accent); color: #0d0f14;
+    border: none; border-radius: 6px; cursor: pointer; transition: all 0.15s;
+  }
+  #btn-next:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+  #complete-screen {
+    display: none; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 50px 40px; text-align: center;
+    width: 100%; max-width: 780px; animation: slideIn 0.4s ease;
+  }
+  #complete-screen h2 { font-family: var(--font-head); font-weight: 800; font-size: 34px; color: var(--accent); margin-bottom: 10px; }
+  .complete-score { font-family: var(--font-head); font-size: 72px; font-weight: 800; color: #fff; margin: 16px 0 6px; }
+  .complete-score span { color: var(--accent); }
+  .complete-detail { color: var(--muted); font-size: 12px; margin-bottom: 30px; }
+  .grade-badge { display: inline-block; padding: 6px 18px; border-radius: 4px; font-weight: 700; font-size: 13px; margin-bottom: 24px; letter-spacing: 1px; }
+  .grade-a { background: rgba(61,214,140,0.15); color: var(--correct); border: 1px solid var(--correct); }
+  .grade-b { background: rgba(79,172,254,0.15); color: var(--accent2); border: 1px solid var(--accent2); }
+  .grade-c { background: rgba(232,197,71,0.15); color: var(--accent); border: 1px solid var(--accent); }
+  .grade-d { background: rgba(240,106,106,0.15); color: var(--wrong); border: 1px solid var(--wrong); }
+  .restart-btn {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+    padding: 13px 32px; background: var(--accent); color: #0d0f14;
+    border: none; border-radius: 5px; cursor: pointer; transition: all 0.15s; margin: 5px;
+  }
+  .restart-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+  .restart-btn.sec { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
 </style>
 </head>
 <body>
-<div id="app">
 
-  <div id="home">
-    <div class="header">
-      <h1>CEN800 Review Quiz</h1>
-      <p>Engineering Law & Ethics — Integrated Study Tool</p>
-    </div>
-
-    <div class="set-cards">
-      <div id="card-all" class="set-card" onclick="selectSet('all')">
-        <h3>🎯 All Sets Combined</h3>
-        <p>Full mixed practice across ethics, law, and contracts</p>
-        <span class="count">450+ questions</span>
-      </div>
-      <div id="card-1" class="set-card" onclick="selectSet('1')">
-        <h3>📋 Set 1</h3>
-        <p>Engineering ethics, social responsibility, PEO code</p>
-        <span class="count">75 questions</span>
-      </div>
-      <div id="card-2" class="set-card" onclick="selectSet('2')">
-        <h3>📋 Set 2</h3>
-        <p>ISO standards, professional conduct</p>
-        <span class="count">241 questions</span>
-      </div>
-      <div id="card-3" class="set-card" onclick="selectSet('3')">
-        <h3>⚖️ Set 3</h3>
-        <p>Tort law, contracts, tendering</p>
-        <span class="count">82 questions</span>
-      </div>
-      <div id="card-4" class="set-card" onclick="selectSet('4')">
-        <h3>⚖️ Set 4: Law & Practice</h3>
-        <p>Core facts from Law Text (Torts, IP, Insurance)</p>
-        <span class="count">60 questions</span>
-      </div>
-      <div id="card-finals" class="set-card" onclick="selectSet('finals')">
-        <h3>📝 Past Finals</h3>
-        <p>2016 & 2017 exam questions</p>
-        <span class="count">~120 questions</span>
-      </div>
-    </div>
-
-    <div class="options-row">
-      <label>Questions:</label>
-      <select id="qCount">
-        <option value="10">10</option>
-        <option value="20" selected>20</option>
-        <option value="50">50</option>
-        <option value="all">All</option>
-      </select>
-      <label>Order:</label>
-      <select id="qOrder">
-        <option value="random">Random</option>
-        <option value="sequential">Sequential</option>
-      </select>
-    </div>
-
-    <button class="start-btn" id="startBtn" onclick="startQuiz()" style="display:none">Start Quiz →</button>
+<header>
+  <div class="logo-line">
+    <h1>Engineering Law</h1>
+    <span class="tag">MCQ EXAM PREP</span>
   </div>
+  <div class="subtitle" id="total-count">Loading...</div>
+</header>
 
-  <div id="quiz">
-    <button class="back-btn" onclick="goHome()">← Back to menu</button>
-    <div class="quiz-topbar">
-      <div class="quiz-info">Question <strong id="qNum">1</strong> of <strong id="qTotal">20</strong></div>
-      <div class="quiz-info">Score: <strong id="scoreDisplay">0</strong></div>
-    </div>
-    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
-    <div class="q-card">
-      <div class="q-num" id="qSetLabel"></div>
-      <div class="q-text" id="qText"></div>
-      <div class="options" id="optionsContainer"></div>
-      <div class="feedback" id="feedback"></div>
-    </div>
-    <div class="nav-row">
-      <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">← Previous</button>
-      <button class="nav-btn primary" id="nextBtn" onclick="navigate(1)">Next →</button>
-    </div>
+<div id="stats-bar">
+  <div class="stat-box"><div class="stat-val yellow" id="stat-seen">0</div><div class="stat-label">ANSWERED</div></div>
+  <div class="stat-box"><div class="stat-val green" id="stat-correct">0</div><div class="stat-label">CORRECT</div></div>
+  <div class="stat-box"><div class="stat-val red" id="stat-wrong">0</div><div class="stat-label">WRONG</div></div>
+  <div class="stat-box"><div class="stat-val" id="stat-pct">—</div><div class="stat-label">ACCURACY</div></div>
+</div>
+
+<div id="progress-wrap">
+  <div id="progress-meta">
+    <span id="progress-text">Question 0 of 0</span>
+    <span id="remain-text">0 remaining</span>
   </div>
+  <div id="progress-bar-outer"><div id="progress-bar-inner" style="width:0%"></div></div>
+</div>
 
-  <div id="results">
-    <button class="back-btn" onclick="goHome()">← Back to menu</button>
-    <div class="results-card">
-      <div class="score-circle" id="scoreCircle">
-        <span class="pct" id="scorePct"></span>
-        <small id="scoreLabel"></small>
-      </div>
-      <h2 id="resultTitle"></h2>
-      <div class="stats">
-        <div class="stat"><div class="val c" id="rCorrect">0</div><label>Correct</label></div>
-        <div class="stat"><div class="val w" id="rWrong">0</div><label>Wrong</label></div>
-      </div>
+<div id="mode-bar">
+  <span class="filter-label">MODE:</span>
+  <button class="mode-btn active" id="mode-rand" onclick="setOrderMode(false,this)">&#x1F500; RANDOM</button>
+  <button class="mode-btn" id="mode-ord" onclick="setOrderMode(true,this)">&#x1F4CB; IN ORDER</button>
+</div>
+
+<div id="controls">
+  <button class="ctrl-btn reset-btn" onclick="resetAll()">&#x21BA; RESET EVERYTHING</button>
+  <button class="ctrl-btn" onclick="reviewWrongOnly()">&#x2691; WRONG ONLY</button>
+</div>
+
+<div id="filter-bar">
+  <span class="filter-label">FILTER:</span>
+  <button class="chip active" onclick="setFilter('all',this)">ALL</button>
+  <button class="chip" onclick="setFilter('unseen',this)">UNSEEN</button>
+  <button class="chip" onclick="setFilter('wrong',this)">WRONG</button>
+  <button class="chip" onclick="setFilter('correct',this)">MASTERED</button>
+</div>
+
+<div id="card-container">
+  <div id="card">
+    <div id="card-header">
+      <span id="card-num">Q — / —</span>
+      <span id="card-streak"></span>
     </div>
-    <div class="results-actions" style="display:flex; gap:10px; justify-content:center; margin-bottom:20px;">
-      <button class="nav-btn primary" onclick="retryWrong()">Retry Wrong</button>
-      <button class="nav-btn" onclick="goHome()">Home</button>
-    </div>
-    <div class="review-list" id="reviewList"></div>
+    <div id="question-text"></div>
+    <div id="options-grid"></div>
+    <div id="feedback-bar"><div id="feedback-title"></div><div id="feedback-text"></div></div>
+    <button id="btn-next" onclick="nextQuestion()">NEXT QUESTION →</button>
+  </div>
+  <div id="complete-screen">
+    <h2>SESSION COMPLETE</h2>
+    <div class="complete-score" id="c-score">—<span>%</span></div>
+    <div id="c-grade" class="grade-badge"></div>
+    <div class="complete-detail" id="c-detail"></div>
+    <button class="restart-btn" onclick="resetAll()">RESTART ALL</button>
+    <button class="restart-btn sec" onclick="reviewWrongOnly()">REVIEW WRONG ANSWERS</button>
   </div>
 </div>
 
 <script>
-// ============================================================
-// DATA SETS
-// ============================================================
-const LETTERS = ['a','b','c','d','e'];
+// [question, correct_answer, wrong1, wrong2, wrong3]
+const RAW = [
+  // TORT BASICS
+  ["If a plaintiff is successful in a tort claim, the plaintiff will recover:",
+   "Damages for physical loss and possibly damages for economic loss",
+   "Only damages for economic loss — physical loss is covered by insurance",
+   "Criminal fines paid by the defendant",
+   "A full refund of any contract price paid"],
 
-const SETS = {
-  '1': buildSet1(),
-  '2': buildSet2(),
-  '3': buildSet3(),
-  '4': buildSet4(), // New Law Practice Set
-  'finals': buildFinals()
-};
+  ["If a plaintiff is successful in a negligence claim, the plaintiff will:",
+   "Recover compensation for any physical damages and may recover compensation for economic loss, depending on circumstances",
+   "Always recover compensation for both physical and economic loss in full",
+   "Only recover compensation if the defendant was also criminally charged",
+   "Receive punitive damages in addition to compensatory damages"],
 
-function buildSet4() {
-  const qs = [
-    { q: "If a plaintiff is successful in a tort claim, what are they entitled to recover?", opts: ["Damages for physical loss and possibly damages for economic loss", "Only damages for physical loss", "Damages for mental distress only", "Triple the cost of repairs"], ans: "a" },
-    { q: "What is the legal effect of slander?", opts: ["It is a criminal offense", "It is the same as defamation", "It is only valid if written", "It results in an automatic jail sentence"], ans: "b" },
-    { q: "If Defendant A and Defendant B are 'concurrent tortfeasors', what does this mean?", opts: ["They are suing each other", "They are partners in the same firm", "Both defendants committed a tort", "One is innocent and one is guilty"], ans: "c" },
-    { q: "What is the primary intention of damages in a tort claim?", opts: ["To punish the defendant", "To provide a profit to the plaintiff", "To put the plaintiff in the position they would have been in had the tort not occurred", "To ensure the engineer loses their license"], ans: "c" },
-    { q: "Under what circumstances is an employee engineer NOT liable for negligence?", opts: ["If they were following orders from a superior", "If they did what a reasonable engineer would have done in all the circumstances", "If the project was for a charity", "If they worked for free"], ans: "b" },
-    { q: "What insurance protects a design-builder from faulty designs?", opts: ["Comprehensive General Liability", "Errors and Omissions", "Workers Compensation", "Property Insurance"], ans: "b" },
-    { q: "Does the Province of Ontario enact laws putting conditions on the ability to seek a patent?", opts: ["Yes, under the Provincial Patent Act", "No", "Only for engineering inventions", "Only during wartime"], ans: "b" },
-    { q: "Which business organization requires the most on-going administrative obligations?", opts: ["Sole Proprietorship", "General Partnership", "Corporation", "Joint Venture"], ans: "c" },
-    { q: "Which project structure allows for the most cooperation between owner and designer with the least owner coordination?", opts: ["Traditional (Design-Bid-Build)", "Construction Management", "Design-Build", "Public-Private Partnership"], ans: "c" },
-    { q: "Which form of security is the easiest to recover monies under?", opts: ["Performance Bond", "Letter of Credit", "Parental Guarantee", "Personal Note"], ans: "b" },
-    { q: "If a law is declared 'ultra-vires', it means the law is:", opts: ["Void and beyond the authority of the enacting government", "Highly effective and superior", "Applied only to corporations", "A new federal regulation"], ans: "a" },
-    { q: "Which form of payment security affects the grantor's credit capacity?", opts: ["Letters of Credit", "Guarantees", "Performance Bonds", "Oral promises"], ans: "a" },
-    { q: "If an invention is valuable for MORE than 20 years, which IP right is most appropriate?", opts: ["Patent", "Copyright", "Trade Secret", "Trademark"], ans: "c" },
-    { q: "The legal principle 'Contra Proferentum' means a court will interpret an ambiguous clause:", opts: ["In favor of the party that drafted it", "Against the party that drafted it", "As completely void", "Based on international norms only"], ans: "b" },
-    { q: "Specific performance is a remedy that is:", opts: ["Always available for any breach", "Not always available to a non-defaulting party", "Only available in tort law", "Used to punish criminal behavior"], ans: "b" },
-    { q: "The Statute of Frauds requires that:", opts: ["All contracts be in writing", "Certain types of contracts must be in writing to be enforceable", "Fraud is a criminal offence", "No contract can be longer than 10 pages"], ans: "b" },
-    { q: "If an engineer provides free advice, they are still responsible for the adequacy of that advice.", opts: ["True", "False"], ans: "a" },
-    { q: "A party who loses a trial and then starts an appeal is referred to as the:", opts: ["Defendant and respondent", "Plaintiff and appellant", "Plaintiff and respondent", "Defendant and appellant"], ans: "b" },
-    { q: "The criteria to register a patent includes that the invention be:", opts: ["Novel, useful, and reduced to something physical", "Complex, digital, and expensive", "Secret, artistic, and unique", "Old, theoretical, and proven"], ans: "a" },
-    { q: "What does 'piercing the corporate veil' mean?", opts: ["The corporation is going bankrupt", "A director or shareholder may be personally sued for the corporation's actions", "The company is going public", "The company is merging"], ans: "b" }
-  ];
-  return qs.map((q,i) => ({...q, set:'Set 4', num: i+1}));
+  ["If a plaintiff is successful in a tort claim, the damages are intended to:",
+   "Put the plaintiff in the position in which he or she would have been had the tort not occurred",
+   "Punish the defendant for their wrongdoing",
+   "Deter other potential tortfeasors in the same industry",
+   "Compensate the defendant's insurance company for its costs"],
+
+  ["The purpose of tort law is:",
+   "To make careless people liable to compensate their victims and to encourage people to be careful",
+   "To punish wrongdoers with criminal sanctions and imprisonment",
+   "To enforce contractual obligations between parties",
+   "To regulate professional licensing requirements for engineers"],
+
+  ["If Defendant A and Defendant B are concurrent tortfeasors:",
+   "Both Defendant A and Defendant B committed a tort",
+   "Only Defendant A committed a tort",
+   "Neither defendant is individually liable — the liability is shared only",
+   "They must share liability exactly 50/50 by law"],
+
+  ["Concurrent tortfeasors means:",
+   "More than one party is liable in tort",
+   "No party is liable in tort",
+   "Only one party is liable in tort",
+   "Two employees have been charged under the Criminal Code"],
+
+  ["In a lawsuit, if there are two concurrent tortfeasors:",
+   "There are two defendants who are accused of contributing to a tort",
+   "There are two defendants who always share liability exactly 50:50",
+   "There are two plaintiffs who have suffered damages caused by one defendant",
+   "The plaintiff can only sue one defendant at a time"],
+
+  ["To establish tort liability against a defendant, the plaintiff:",
+   "Does not need a contract with the defendant",
+   "Must have a direct contract with the defendant",
+   "Must prove the defendant acted with criminal intent",
+   "Must be a client who paid for the defendant's professional services"],
+
+  ["When an employee acting within the reasonable scope of responsibility commits negligence, vicarious liability means that:",
+   "The employer is responsible AND the employee also remains personally responsible",
+   "Only the employer is responsible — the employee has no personal liability",
+   "Only the employee is responsible — not the employer",
+   "Neither the employer nor employee can be sued in tort"],
+
+  ["Vicarious liability means:",
+   "An employer is responsible for the torts of its employees acting within the reasonable scope of their responsibility",
+   "An employer is always responsible for all torts of its employees regardless of whether they were acting in scope",
+   "An employee is protected from personal liability when acting on behalf of an employer",
+   "An employer is responsible only if the employee is a licensed professional"],
+
+  ["The 'deep pocket' principle best describes:",
+   "A rationale for establishing an employer's liability",
+   "The division of federal and provincial taxation authority under the Canadian Constitution",
+   "The tax advantages of carrying on business under a corporation",
+   "The employee's obligation to work overtime without extra compensation"],
+
+  ["If a court finds that a plaintiff has committed contributory negligence:",
+   "The amount of compensation paid to the plaintiff is reduced",
+   "The plaintiff receives no compensation at all",
+   "The defendant is fully absolved of all liability",
+   "The plaintiff and defendant are equally liable in both contract and tort"],
+
+  ["If a court finds that Person A committed contributory negligence:",
+   "Person A and the defendant have both committed negligence",
+   "Person A is only a defendant in the case",
+   "Person A is absolved of all responsibility",
+   "Only Person A is liable for all the damages"],
+
+  ["Slander and defamation:",
+   "Are torts",
+   "Are the same as fraud",
+   "Are criminal offences, not civil wrongs",
+   "Require a contractual relationship between the parties to be actionable"],
+
+  ["If a person commits defamation:",
+   "That person has committed a tort",
+   "That person faces criminal prosecution and imprisonment",
+   "That person's liability is limited to economic damages only",
+   "The victim must prove actual financial loss to succeed in court"],
+
+  ["Nuisance law:",
+   "May result in an injunction; prevents a person from making unreasonable use of their land; protects the right to make reasonable use of land — ALL of the above",
+   "Only applies to industrial and commercial properties",
+   "Can never result in an injunction — only in an award of damages",
+   "Requires a contractual relationship between the neighbouring property owners"],
+
+  // NEGLIGENCE ELEMENTS
+  ["To prove that a defendant engineer is negligent, the plaintiff must prove:",
+   "The engineer owed a duty of care to the plaintiff, the engineer breached the duty of care, and the breach caused damage to the plaintiff",
+   "The engineer acted unprofessionally and breached the Code of Ethics",
+   "The engineer was not licensed as a P.Eng. at the time of the work",
+   "The engineer failed to obtain adequate professional liability insurance"],
+
+  ["To prove that a defendant engineer breached the duty of care under tort law, it must be established that the engineer's conduct:",
+   "Fell below a reasonable standard of care",
+   "Breached the professional Code of Ethics",
+   "Caused economic loss specifically identified in a contract",
+   "Violated the Professional Engineers Act directly"],
+
+  ["In a negligence claim, the plaintiff must provide enough evidence to prove the claim:",
+   "On a balance of probabilities",
+   "Beyond a reasonable doubt",
+   "With absolute certainty",
+   "Beyond any shadow of a doubt"],
+
+  ["In a civil trial:",
+   "The plaintiff has the burden of proof",
+   "The defendant has the burden of proof",
+   "The burden shifts equally between both parties throughout the trial",
+   "The case must be proved beyond a reasonable doubt"],
+
+  // STANDARD OF CARE
+  ["In a trial of an engineer accused of negligence, the applicable standard of care is:",
+   "The standard which would be used by a reasonable engineer",
+   "The subjective standard — what this specific engineer personally believed was correct",
+   "The standard contained only in provincial statutory regulations",
+   "The strictest possible standard, regardless of circumstances"],
+
+  ["An employee engineer would NOT be liable for negligence if he or she:",
+   "Did what a reasonable engineer would have done in all the circumstances",
+   "Tried his or her best, even if the outcome was inadequate",
+   "Was not licensed as a P.Eng. at the time",
+   "Had no prior experience with similar types of projects"],
+
+  ["If an engineer is sued under the law of negligence, the engineer would NOT be liable if:",
+   "The engineer did what a reasonable engineer would have done in all the circumstances",
+   "The engineer tried his or her best",
+   "The engineer was not licensed as a P.Eng.",
+   "The engineer was inexperienced with the type of work performed"],
+
+  ["If an engineer prepares a design, the negligence standard of care means that:",
+   "The engineer's design must be reasonable",
+   "The engineer's design must have absolutely no flaws",
+   "The engineer must pay for any failure of the design regardless of the cause",
+   "The engineer must comply strictly with PEO's Code of Ethics only"],
+
+  ["According to the law of tort, the engineering standard of care is:",
+   "A reasonable, objective standard",
+   "A subjective standard based on the individual engineer's training and experience",
+   "A standard that requires perfection in all engineering designs",
+   "A standard that only applies to licensed professional engineers"],
+
+  ["The law of negligence imposes duties:",
+   "On all persons generally",
+   "On professional engineers only",
+   "On professional persons only",
+   "On professional persons and corporations only"],
+
+  // DUTY OF CARE
+  ["According to the law of negligence, an engineer performing services owes a duty of care to:",
+   "Anyone the engineer knows is relying on them, AND anyone a reasonable engineer would be expected to know is relying on them",
+   "Only the person who is responsible for paying the engineer's fees",
+   "Only clients who have signed a formal written engineering services agreement",
+   "Only parties who have a direct contractual relationship with the engineer"],
+
+  ["According to tort law, assuming a traditional project structure, the engineer owes a duty of care to:",
+   "Both the owner and the contractor",
+   "Only the owner — no duty of care extends to the contractor",
+   "Only the general contractor",
+   "The PEO and the owner"],
+
+  ["Under a traditional project structure, the owner's engineer owes a duty of care to:",
+   "Both the owner and the general contractor",
+   "Only the owner — no duty extends to the contractor",
+   "Only the general contractor on the project",
+   "Only parties with a direct contract with the engineer"],
+
+  ["An engineering firm would NOT be liable for negligence if:",
+   "By pure luck, the engineering firm's careless conduct caused no damages",
+   "The damages were only economic in nature",
+   "Economic loss was not specifically identified in the engineering services agreement",
+   "The engineering firm did not have a contract with the person who suffered damages"],
+
+  ["An engineer who prepares and delivers to a client a report which contains a negligent misstatement:",
+   "May be protected by a disclaimer in the report",
+   "Is always fully liable regardless of any disclaimer included",
+   "Is only liable if the client paid a fee for the report",
+   "Can only be sued in contract, not in negligence"],
+
+  // HEDLEY BYRNE & DONOGHUE
+  ["The Hedley Byrne vs. Heller case is important to engineers because it establishes that:",
+   "Professionals may be liable for negligent advice; reliance on professional skill gives rise to a duty of care; a disclaimer may protect a professional — ALL of the above",
+   "A disclaimer can never protect a professional from liability for negligent advice",
+   "Only physical damages, not economic loss, can be recovered from professionals",
+   "Professionals are only liable to their direct paying clients"],
+
+  ["The Donoghue vs. Stevenson case establishes:",
+   "The neighbour principle — that a duty of care is owed to anyone reasonably foreseen to be affected by one's actions",
+   "That reliance on professional skill and judgment gives rise to a duty of care",
+   "That a disclaimer will not protect a professional from liability for negligent advice",
+   "That engineers may be liable for pure economic loss to third parties"],
+
+  // PRODUCT LIABILITY
+  ["Under product liability, the ultimate consumer of a product:",
+   "Is owed a duty of care by the manufacturer; is owed a duty by the seller; may sue for injuries even if they did not purchase the product — ALL of the above",
+   "May only sue the seller who sold them the product directly",
+   "Must have purchased the product themselves to have standing to sue",
+   "Can only recover physical injury damages, not economic loss"],
+
+  ["When dealing with product liability law, a duty of care is owed by the manufacturer to:",
+   "All purchasers AND all users and consumers of the product",
+   "Nobody — manufacturers have no duty of care in tort",
+   "Only the immediate purchaser of the product",
+   "Only users who have a contractual relationship with the manufacturer"],
+
+  // EXPERT WITNESSES
+  ["In the trial of an engineer accused of negligence, which of the following is true about expert witnesses?",
+   "An expert witness could be called to give expert evidence at the trial",
+   "Expert witnesses are never allowed in negligence trials involving engineers",
+   "The judge alone determines the applicable standard of care — no expert needed",
+   "Expert witnesses may only testify about facts, not express opinions"],
+
+  ["In a trial of a negligent engineer, where an expert witness is called to testify:",
+   "The expert witness may express his or her opinions",
+   "The judge must abide by the expert's determination of the standard of care",
+   "Only one expert witness is permitted to testify at the trial",
+   "The expert witness may only testify about direct factual observations"],
+
+  // CONCURRENT LIABILITY
+  ["A defendant who is concurrently liable in tort and contract:",
+   "Is liable under tort and contract at the same time",
+   "Can only be sued in contract — not also in tort",
+   "Is automatically protected from tort liability by the contract terms",
+   "Has the right to elect which form of liability applies to them"],
+
+  ["Which of the following statements about engineers and concurrent liability is TRUE?",
+   "Engineers can be concurrently liable for breach of contract and for negligence",
+   "Engineers can only ever be liable in contract or in tort — never both simultaneously",
+   "Concurrent liability only applies to unregistered engineers working without a certificate of authorization",
+   "A disclaimer clause in a contract automatically eliminates any concurrent tort liability"],
+
+  // SUBCONTRACTORS
+  ["A subcontractor who negligently performs work on an owner's construction project:",
+   "Can be liable directly to the owner",
+   "Can only be liable to the general contractor who hired them",
+   "Is always protected from owner claims by the absence of privity of contract",
+   "Will never be liable to the owner for economic loss"],
+
+  ["If the owner of a construction project sues a subcontractor for negligence, the owner must prove:",
+   "That the subcontractor owed a duty of care to the owner, breached it, and the breach caused damage",
+   "That there is a direct contract between the owner and the subcontractor",
+   "That the subcontractor is a licensed professional",
+   "That the subcontractor acted with criminal negligence"],
+
+  // LIMITATIONS ACT
+  ["The basic limitation period in the Limitations Act, 2002 (Ontario) is:",
+   "Two years from discoverability",
+   "Six years from the act or omission giving rise to the claim",
+   "Ten years from the date of contract signing",
+   "Four years from discoverability"],
+
+  ["The ultimate limitation period in the Limitations Act, 2002 is:",
+   "Fifteen years from the act or omission giving rise to the claim",
+   "Two years from discoverability",
+   "Ten years from the act or omission",
+   "Six years from the signing of the contract"],
+
+  ["The discoverability concept means:",
+   "The limitation period does not start to run until the damages are discovered, or ought with reasonable diligence to have been discovered",
+   "The limitation period starts to run from the date the act or omission causing the damage occurred",
+   "Engineers must discover and report their own mistakes to the PEO within a set time period",
+   "The limitation period only begins on the date the contract was signed"],
+
+  ["The Limitations Act of 2002 prevents a plaintiff from suing a defendant:",
+   "After whichever of the two limitation periods (15 years absolute OR 2 years from discoverability) ends earlier",
+   "Not until six years after the time of action arose",
+   "After two years only — there is no ultimate limitation period",
+   "After ten years from the date of contract signing"],
+
+  ["According to the Limitations Act of 2002, the parties to a contract:",
+   "May agree to change the applicable limitation period that applies to them",
+   "May never alter the limitation periods — they are fixed by statute",
+   "May only extend, but never shorten, the applicable limitation period",
+   "Cannot modify limitation periods without prior court approval"],
+
+  ["If a client hired an engineer and the engineer is negligent, the Limitations Act, 2002:",
+   "May be used by the engineer to protect himself or herself from liability",
+   "Will place a dollar limit on the engineer's total liability for the project",
+   "Would never apply to the engineer — it only applies to contractors",
+   "Automatically extends the limitation period for professional negligence to 10 years"],
+
+  ["Before the new Limitations Act, 2002 came into effect, the Professional Engineers Act:",
+   "Placed a time limit on an engineer's liability",
+   "Placed a dollar limit on an engineer's liability",
+   "Placed a limit only on an engineer's liability for economic loss",
+   "Had no bearing on an engineer's civil liability"],
+
+  ["Limitations periods establish:",
+   "The time period within which an action must be commenced by the plaintiff",
+   "The maximum dollar amount a plaintiff may recover in a civil action",
+   "The number of witnesses a plaintiff may call at trial",
+   "The court fees required to file a statement of claim"],
+
+  // INSURANCE & SECURITY
+  ["What insurance would a design-builder purchase to protect itself from faulty designs?",
+   "Errors and omissions insurance",
+   "General liability insurance",
+   "Property insurance",
+   "Performance bond"],
+
+  ["Most property insurance policies include the following exclusions:",
+   "Faulty workmanship and faulty design",
+   "Theft and vandalism",
+   "Water damage from plumbing failures",
+   "Personal injury claims by workers on site"],
+
+  ["An insured party under a property insurance policy will NOT be covered for:",
+   "Errors in design, faulty workmanship, and claims in excess of the policy limit",
+   "Fire damage, flood damage, and theft",
+   "Third-party liability claims from adjacent property owners",
+   "Equipment breakdown and mechanical failure"],
+
+  ["What insurance would a design-builder purchase to protect itself from faulty designs?",
+   "Errors and omissions insurance",
+   "General liability insurance",
+   "Property insurance",
+   "Workers compensation insurance"],
+
+  // PATENT LAW
+  ["Consequences of infringing a patent include:",
+   "Court may order an injunction to stop the infringement and damages may be ordered",
+   "Criminal prosecution and imprisonment of the infringer",
+   "Automatic transfer of the patent rights to the infringer",
+   "A fine payable only to the federal government"],
+
+  ["If a patent is infringed, the owner of the patent can obtain:",
+   "An injunction, recovery of damages sustained by the owner, AND recovery of profits earned by the infringer — all of the above",
+   "Only an injunction to stop the infringement",
+   "Only damages sustained — not the infringer's profits",
+   "Criminal prosecution of the infringer"],
+
+  ["The criteria to register a patent include that the invention be:",
+   "Novel, useful, and reduced to something physical",
+   "Novel, commercially viable, and registered internationally",
+   "Original, creative, and previously disclosed to the public",
+   "Useful, secret, and not previously marketed anywhere"],
+
+  ["Does the Province of Ontario enact a law that puts conditions on a person's ability to seek a patent?",
+   "No — patents fall under federal jurisdiction",
+   "Yes — Ontario requires provincial patent registration",
+   "Yes — the Professional Engineers Act governs engineering patents in Ontario",
+   "No — but municipalities can restrict local patent applications"],
+
+  ["If you have an invention with potential value for more than 20 years, which IP right would you most likely rely on?",
+   "Trade secret — patents only last 20 years, so a trade secret would protect it longer",
+   "Patent — it provides the strongest and longest protection",
+   "Copyright — it lasts the longest of all IP rights",
+   "Trademark — it can be renewed indefinitely"],
+
+  ["Which of the following intellectual property rights do NOT require registration to be effective?",
+   "Copyright",
+   "Patents",
+   "Trademarks",
+   "Industrial designs"],
+
+  ["An invention of an employee unrelated to the employee's job, made on the employer's time with the employer's materials:",
+   "Does not automatically become the property of the employer",
+   "Automatically becomes the property of the employer",
+   "Must be shared 50/50 between the employer and employee",
+   "Belongs to the employer only if specifically required by the employment contract"],
+
+  // MORAL RIGHTS / COPYRIGHT
+  ["The attachment of ribbons on the necks of the Canadian geese in the Eaton's Centre created a legal dispute related to:",
+   "Moral rights",
+   "Patent infringement",
+   "Copyright registration",
+   "Passing off"],
+
+  ["If the owner retains a designer to produce drawings and wishes to use them for future modifications to the building, the owner must:",
+   "Have the moral rights of the designer waived",
+   "Purchase a separate licence to modify the drawings",
+   "Register the drawings with the Canadian Intellectual Property Office",
+   "Have the designer assigned as co-owner of the building"],
+
+  // CONSTITUTIONAL LAW
+  ["If a law is declared ultra-vires, it means that it:",
+   "Is void and is beyond the authority of the enacting government",
+   "Is enforceable only in the province that enacted it",
+   "Requires approval from the Supreme Court of Canada to take effect",
+   "Must be repealed within one year of the declaration"],
+
+  ["The doctrine of parliamentary supremacy is best described as:",
+   "Still existing in Canada, but limited by the Charter of Rights and Freedoms",
+   "Completely eliminated by the Constitution Act and the Charter of Rights and Freedoms",
+   "Unchanged — Parliament remains entirely supreme over all legal matters",
+   "Applying only to the federal Parliament, not provincial legislatures"],
+
+  ["(T/F): Parliamentary supremacy was completely eliminated by the Constitution Act and the Charter of Rights and Freedoms.",
+   "False — parliamentary supremacy still exists but is limited by the Charter",
+   "True — the Charter completely abolished parliamentary supremacy in Canada",
+   "True — courts now have full power to override any legislation they disagree with",
+   "False — the Constitution Act actually strengthened parliamentary supremacy"],
+
+  ["In which of the following instances can the court declare a provincial law to be invalid?",
+   "The law reduces freedom of association; reduces freedom of religion; or the subject matter falls under Section 91 of the Constitution Act",
+   "Only when the law violates the Canadian Charter of Rights and Freedoms",
+   "Only when the federal government formally challenges the law",
+   "Only when the Supreme Court of Canada unanimously agrees to strike it down"],
+
+  ["Ontario enacts a law making it a criminal offence to possess an unregistered gun in public. This law will be:",
+   "Ultra vires AND beyond Ontario's jurisdiction — criminal law is exclusively federal under Section 91",
+   "Valid — provinces can regulate public safety within their borders",
+   "Ultra vires, beyond jurisdiction, AND a violation of fundamental freedoms",
+   "Valid — Ontario has jurisdiction over public order matters within the province"],
+
+  // COURTS & PRECEDENT
+  ["Based on the theory of precedent, which court's decisions take the highest precedence?",
+   "The Supreme Court of Canada",
+   "The Court of Appeal for Ontario",
+   "The Superior Court of Justice",
+   "The Federal Court of Canada"],
+
+  ["Which of the following principles apply to the theory of precedent?",
+   "A court must follow the decision of a higher court; and the decisions of the Supreme Court of Canada must be followed by all courts",
+   "A court must follow the decision of any other court in Canada",
+   "A court must follow the decision of any judge sitting at the same level",
+   "Courts may freely depart from Supreme Court decisions if they strongly disagree"],
+
+  ["What issues are within the jurisdiction of the Divisional Court?",
+   "Reviews of decisions made by government tribunals",
+   "First-instance criminal trials for serious offences",
+   "Appeals from the Supreme Court of Canada",
+   "Enforcement of international arbitration awards"],
+
+  ["A party who commences a lawsuit, loses at trial, and then commences an appeal will be referred to as:",
+   "Plaintiff and appellant",
+   "Defendant and respondent",
+   "Plaintiff and respondent",
+   "Appellant and respondent simultaneously"],
+
+  ["A typical lawsuit includes the following steps:",
+   "Issuance of a statement of claim, statement of defence, and documentary and oral discoveries",
+   "Police investigation, formal charge, and trial",
+   "Mediation, arbitration, and then trial — all mandatory in all cases",
+   "Issuance of a notice of action, expert reports, and then verdict"],
+
+  ["What are the exceptions to requiring leave to appeal to the Supreme Court of Canada?",
+   "A matter of national importance; a first degree murder conviction; a contravention of the Charter — all of the above",
+   "Only matters of national importance",
+   "Only first degree murder convictions",
+   "Only contraventions of the Charter of Rights and Freedoms"],
+
+  ["Case Management Rules are rules which:",
+   "The court system has adopted to expedite cases and eliminate or reduce delays",
+   "The Law Society imposes upon lawyers to ensure proper client representation",
+   "The police force uses to manage criminal prosecutions efficiently",
+   "Federal courts use exclusively for managing constitutional challenges"],
+
+  // BUSINESS ORGANIZATIONS
+  ["Which of the following business organizations requires the most on-going administrative obligations?",
+   "Corporation",
+   "Sole proprietorship",
+   "General partnership",
+   "Limited partnership"],
+
+  ["Which of the following business organizations would best protect two business partners from personal liability?",
+   "Corporation",
+   "General partnership",
+   "Sole proprietorship",
+   "Joint venture"],
+
+  ["Which of the following business organizations results in the least amount of tax being initially paid by the business?",
+   "Corporation — corporate tax rates are lower than personal income tax rates",
+   "Sole proprietorship — all income taxed once at personal rates",
+   "General partnership — partners split income reducing their individual tax brackets",
+   "Limited partnership — limited partners have special tax sheltering treatment"],
+
+  ["If you and one friend wanted to set up a business, which forms of business would be available to you?",
+   "General partnership, limited partnership, and corporation",
+   "Only a general partnership between two individuals",
+   "Only a corporation — a partnership requires at least three people",
+   "General partnership and sole proprietorship only"],
+
+  ["If two business partners choose a corporation as their business organization, can each of them be a shareholder, director, AND employee?",
+   "Yes — each can simultaneously be a shareholder, director, and employee",
+   "No — a director cannot also be a shareholder in the same corporation",
+   "No — an employee cannot also serve as a director or own shares",
+   "Yes — but only if the corporation has at least 10 shareholders"],
+
+  ["Piercing the corporate veil means that:",
+   "A director or shareholder of a corporation may be personally sued for the actions of the corporation",
+   "The corporation's financial records must be disclosed to the general public",
+   "The corporation permanently loses its separate legal identity",
+   "Shareholders must take over the corporation's debts personally in all circumstances"],
+
+  ["Which of the following factors are NOT important in deciding which business structure is appropriate?",
+   "The number of locations in which the business will be operated",
+   "The desire to limit personal liability",
+   "The number of owners involved in the business",
+   "The tax implications for the business owners"],
+
+  // SECURITY OF PAYMENT
+  ["Which form of security is the easiest to recover monies under?",
+   "Letter of credit",
+   "Performance bond",
+   "Parent company guarantee",
+   "Personal guarantee from the contractor's principals"],
+
+  ["Which forms of security of payment require involvement of a third party?",
+   "Letters of credit and guarantees",
+   "Only letters of credit",
+   "Only surety bonds",
+   "Cash holdback and letters of credit"],
+
+  ["Which form of security of payment affects a grantor's credit capacity?",
+   "Letters of credit",
+   "Performance bonds",
+   "Parent company guarantees",
+   "Cash holdbacks"],
+
+  ["Which form of security does NOT have a direct cost to the party posting the security?",
+   "Guarantee",
+   "Letter of credit",
+   "Surety bond",
+   "Performance bond"],
+
+  ["(T/F): A contractor that arranges for the posting of a letter of credit will never be liable to its bank if the bank has to pay out any money under the letter of credit.",
+   "False — the contractor must reimburse the bank for any amounts paid out under the letter of credit",
+   "True — the bank absorbs all losses under a letter of credit",
+   "True — the owner bears all the risk once the letter of credit is posted",
+   "False — the surety company is liable, not the contractor's bank"],
+
+  ["If a contractor posts a performance bond as security:",
+   "The surety ensures the obligation is fulfilled if the contractor fails; AND the surety can sue the contractor for reimbursement — both (a) and (b)",
+   "The surety pays any amount claimed without any right to sue the contractor",
+   "The bond is exactly the same as an insurance policy",
+   "The contractor is fully released from its contractual obligations once the bond is posted"],
+
+  ["Which of the following statements about surety bonds is INCORRECT?",
+   "Surety bonds are just like insurance — a customer pays a premium to insure against contractor failure",
+   "Three types of surety bonds commonly used are bid bonds, performance bonds, and labour and material payment bonds",
+   "Surety bonds are a promise by a surety to guarantee an obligation of a contractor",
+   "The contractor must indemnify the surety against any losses incurred under the bond"],
+
+  ["Which form of security of payment is the easiest to take advantage of?",
+   "Letter of credit",
+   "Performance bond",
+   "Parent company guarantee",
+   "Personal guarantee"],
+
+  // PROJECT STRUCTURES
+  ["Which of the following project structures allows for the most cooperation between owner and designer with the least coordination by the owner?",
+   "Design-build",
+   "Traditional design-bid-build",
+   "Construction management",
+   "Multi-prime contracting"],
+
+  ["Which of the following project structures is most likely to be required by a lender in a project-financed project?",
+   "Design-build",
+   "Construction management",
+   "Traditional design-bid-build",
+   "Multi-prime contracting"],
+
+  ["Which of the following project structures reduces the likelihood of the owner facing arguments from the designer and contractor blaming each other?",
+   "Design-build",
+   "Construction management",
+   "Traditional design-bid-build",
+   "Multi-designers"],
+
+  ["Which of the following project structures provides for 'single point' responsibility for both design and construction?",
+   "Design-build",
+   "Construction management",
+   "Design-bid-build (general contractor)",
+   "Multi-prime contracting"],
+
+  ["Which project structure is most conducive to a 'fast-tracked' project?",
+   "Construction management",
+   "Design-bid-build",
+   "Design-build with fixed lump sum price",
+   "Multi-designers with a general contractor"],
+
+  ["Which of the following project structures is LEAST conducive to a 'fast-tracked' project?",
+   "Design-bid-build (general contractor)",
+   "Design-build",
+   "Construction management",
+   "Integrated project delivery"],
+
+  ["Which of the following project structures is NOT conducive to having input from the contractor during the design phase?",
+   "Design-bid-build (general contractor)",
+   "Design-build",
+   "Construction management",
+   "Integrated project delivery"],
+
+  ["Which of the following project structures has the HIGHEST risk to an owner when it comes to taking on the role of 'constructor' under the Occupational Health and Safety Act?",
+   "Construction management",
+   "Design-bid-build (general contractor)",
+   "Design-build",
+   "Multi-prime contracting"],
+
+  ["In which project structure will an owner be deemed to be the 'constructor' under the Occupational Health and Safety Act?",
+   "Construction management",
+   "Design-build",
+   "Traditional design-bid-build",
+   "Engineering, procurement, and construction (EPC)"],
+
+  ["Which of the following structures has the owner entering into trade contracts directly with each trade contractor?",
+   "Construction management",
+   "Design-bid-build",
+   "Design-build",
+   "Lump-sum turnkey"],
+
+  // CONTRACT FORMATION
+  ["Which of the following are necessary elements of an enforceable contract?",
+   "Consideration and mutual intent to be legally bound",
+   "Consideration and estoppel",
+   "Capacity and an irrevocable offer",
+   "Written form and mutual intent"],
+
+  ["Which of the following statements about offer and acceptance are TRUE?",
+   "Acceptance must be clearly communicated; special formalities are required to ensure irrevocability; an offer may be withdrawn any time before acceptance — all of the above",
+   "An offer can never be withdrawn before acceptance",
+   "Acceptance communicated by fax is not legally valid",
+   "An irrevocable offer is automatically binding without any special formalities"],
+
+  ["Which of the following statements about consideration is TRUE?",
+   "Consideration may consist of an exchange of promises to provide something of value; and can simply be the exchange of $1.00 — both (a) and (b)",
+   "Consideration must always have significant commercial value to be enforceable",
+   "Consideration cannot consist of a promise — only actual performance counts",
+   "Consideration is not required if the offer is made in writing"],
+
+  ["Which of the following will affect the enforceability of a contract?",
+   "One of the parties is a minor and the contract is not for a necessity; OR the contract for sale of land is not in writing — both (b) and (d)",
+   "The acceptance was communicated by email rather than in person",
+   "The consideration given was only $1.00",
+   "The contract does not contain a formal dispute resolution clause"],
+
+  ["Which of the following will NOT negatively affect the enforceability of a contract?",
+   "The consideration given was not sufficient in amount — courts do not assess the adequacy of consideration",
+   "One of the parties is a minor and the contract is not for a necessity of life",
+   "The contract contemplates that someone will commit a criminal act in its performance",
+   "The contract is for the sale of land but was made verbally, not in writing"],
+
+  ["Which of the following statements about contract formation are FALSE?",
+   "Contracts must always be in writing to be enforceable",
+   "Offers may be accepted by facsimile (fax)",
+   "Both parties must have a mutual intention to enter into a contract",
+   "An oral contract for services lasting six months is generally enforceable"],
+
+  // MISREPRESENTATION
+  ["Which of the following statements about misrepresentation are TRUE?",
+   "There are three types of misrepresentation: innocent, negligent, and fraudulent",
+   "There are only two types of misrepresentation: negligent and fraudulent",
+   "Only fraudulent misrepresentation allows the innocent party to rescind the contract",
+   "Negligent misrepresentation only gives rise to contract remedies, not tort remedies"],
+
+  // EQUITABLE ESTOPPEL
+  ["The case of Conwest Exploration vs. Letain is significant because it is:",
+   "One of the leading Canadian cases dealing with the concept of equitable estoppel",
+   "A leading case dealing with negligent misrepresentation by engineers",
+   "A leading case dealing with fundamental breach of contract",
+   "The case that established the Contract A / Contract B approach to tendering"],
+
+  // BREACH AND REMEDIES
+  ["As general legal principles, in the event of a breach of contract, which of the following are TRUE?",
+   "The non-defaulting party may in certain circumstances be entitled to terminate; AND may recover indirect/consequential damages — both (b) and (c)",
+   "The non-defaulting party is required to increase its damages as much as possible",
+   "The non-defaulting party is always entitled to terminate the contract",
+   "The non-defaulting party can never recover indirect or consequential damages"],
+
+  ["As general legal principles, in the event of a breach of contract:",
+   "The non-defaulting party is required to mitigate its damages",
+   "The non-defaulting party is always entitled to terminate the contract",
+   "The non-defaulting party can never recover indirect or consequential damages",
+   "The defaulting party must compensate for all damages no matter how remote"],
+
+  ["Which of the following statements about fundamental breach is CORRECT?",
+   "Fundamental breach may relieve the innocent party of its obligations; AND may cause a limitation clause to be unenforceable",
+   "Fundamental breach always entitles the innocent party to punitive damages",
+   "A limitation clause is always enforceable even in cases of fundamental breach",
+   "Fundamental breach can only occur in construction contracts"],
+
+  ["The case of Hunter vs. Syncrude is a leading Canadian case dealing with:",
+   "Fundamental breach of contract",
+   "Equitable estoppel and gratuitous promises",
+   "Quantum meruit for unpaid professional services",
+   "Negligent misrepresentation by engineers in contract administration"],
+
+  ["Which of the following statements about repudiation are TRUE?",
+   "A party may have repudiated if it announced by words or actions it had no intention of completing; the innocent party may accept repudiation OR continue with the contract",
+   "Repudiation occurs only when a party fails to make a payment under the contract",
+   "If the other party repudiates, the innocent party must immediately terminate the contract",
+   "Damages for repudiation are calculated from the date the contract was originally signed"],
+
+  ["Which of the following statements about remedies for breach of contract are TRUE?",
+   "Courts enforce liquidated damages clauses if they are a genuine pre-estimate of damages; specific performance is most often applied in sale of land cases — all of the above",
+   "Specific performance is always available as a remedy for any breach of contract",
+   "Liquidated damages clauses are never enforceable — they are always considered penalty clauses",
+   "Courts will always grant injunctions before considering an award of damages"],
+
+  // QUANTUM MERUIT / PAROL EVIDENCE
+  ["Which of the following correctly describes Quantum Meruit?",
+   "A legal principle applied when there are no contract provisions dealing with the contract price",
+   "A principle used to enforce an otherwise unenforceable gratuitous promise",
+   "A principle used to determine whether a limitation of liability clause is enforceable",
+   "A principle courts use to prevent engineers from charging too much for their work"],
+
+  ["The Parol Evidence Rule:",
+   "Provides that extraneous evidence prior to or contemporaneous with contract formation generally cannot be used to vary the written terms of a contract",
+   "Allows all extraneous evidence to be used to interpret any contract term in any case",
+   "Only applies to verbal statements — not to documents like letters or memos",
+   "Was abolished by the Supreme Court of Canada in recent years"],
+
+  ["Courts will apply equitable estoppel:",
+   "To prevent a party from taking unconscionable advantage of another party's reasonable reliance on a promise",
+   "Only to certain types of contracts such as service or performance contracts",
+   "To enforce gratuitous promises made entirely without consideration",
+   "To allow courts to rewrite the financial terms of an unfair contract"],
+
+  // FRUSTRATION / FORCE MAJEURE
+  ["The legal principle of frustration requires:",
+   "That performance of the contract becomes impossible — not merely more expensive",
+   "That performance becomes merely more difficult or costly to perform",
+   "That a force majeure event occurs outside the control of either party",
+   "That one party announces in advance that it will not complete the contract"],
+
+  ["The case of Davis Contractors vs. Fareham Urban District Council deals with:",
+   "Contract frustration",
+   "Equitable estoppel and promissory reliance",
+   "Fundamental breach of a construction contract",
+   "Negligent misrepresentation during contract administration"],
+
+  ["Force majeure events are best described as:",
+   "Events that occur during performance of a contract that are beyond a person's control",
+   "Events that make performance of a contract merely more expensive but not impossible",
+   "Deliberate acts by a third party that prevent performance",
+   "Government-ordered work stoppages only"],
+
+  // TENDERING
+  ["The Ron Engineering case established which legal principle in tendering law?",
+   "The doctrine of mistake — that an irrevocable bid forms Contract A upon submission",
+   "The Contract A / Contract B approach to tendering disputes",
+   "That owners owe a duty of good faith to all compliant bidders (MJB principle)",
+   "That owners must always accept the lowest compliant bid"],
+
+  ["Which of the following statements about tendering are TRUE?",
+   "Contract A and Contract B are legal terms describing contracts that arise in a bid and tender procurement process",
+   "The Ron Engineering case established the duty of good faith to all bidders",
+   "The MJB Enterprises decision was based on the doctrine of mistake",
+   "Owners are always required to accept the lowest compliant bid submitted"],
+
+  ["In the ABC Co. tender scenario, ABC Co. owed a duty of good faith to:",
+   "All three bidders: ERU, WDY, and DC",
+   "Only DC, who submitted a fully compliant bid without qualifications",
+   "Only ERU, who submitted the lowest bid",
+   "None of the bidders — the tender notice stated the lowest bid was not necessarily accepted"],
+
+  // DISPUTE RESOLUTION
+  ["Which of the following are forms of dispute resolution?",
+   "Negotiation, mediation, and arbitration",
+   "Mediation and litigation only",
+   "Only arbitration and litigation",
+   "Only processes formally ordered by a court count as dispute resolution"],
+
+  ["Which of the following statements about mediation are TRUE?",
+   "Mediation is a form of alternative dispute resolution; a mediator is a neutral third party; a mediator facilitates communications — ALL of the above",
+   "A mediator can impose a binding decision on the parties",
+   "Mediation decisions are automatically binding once the parties sit down",
+   "Mediation is only available if both parties consented in writing before any dispute arose"],
+
+  ["Which of the following statements about arbitration are TRUE?",
+   "Arbitration involves a neutral decision maker; an arbitrator must ensure procedural fairness; the Arbitration Act provides limited rights of appeal to court — all true",
+   "Arbitration decisions can never be appealed to a court under any circumstances",
+   "You always get a public decision or legal precedent at the conclusion of arbitration",
+   "Arbitration is always cheaper and faster than mediation"],
+
+  ["Advantages of arbitration over litigation include all of the following EXCEPT:",
+   "Binding decisions — litigation also produces binding decisions, so this is NOT unique to arbitration",
+   "Privacy of proceedings",
+   "Ability to choose a knowledgeable decision maker with relevant expertise",
+   "Often quicker than the court system"],
+
+  ["What are the advantages of a Dispute Review Board (DRB)?",
+   "Expert panelists can be used; AND the DRB is established at project start and available throughout — both (a) and (b)",
+   "DRB decisions are never subject to any form of appeal",
+   "DRBs are less expensive than any other dispute resolution method",
+   "DRB decisions are always final and binding on all parties"],
+
+  ["Which of the following dispute resolution techniques entail the assistance of a THIRD PARTY?",
+   "Partnering, mediation, and arbitration",
+   "Negotiation, mediation, and arbitration",
+   "Only arbitration",
+   "Only mediation and formal litigation"],
+
+  ["Which of the following statements is NOT correct about dispute resolution?",
+   "If there is a partnering agreement for a project, the parties must agree never to sue each other",
+   "Courts will almost always stay an action where a valid arbitration agreement is in effect",
+   "Mediation is a type of non-binding alternative dispute resolution",
+   "A project neutral attempts to resolve disputes quickly before they can escalate"],
+
+  // CONSTRUCTION LIEN
+  ["Is an engineer prohibited from registering a claim for lien under the Construction Lien Act?",
+   "No — engineers may register construction liens for their services",
+   "Yes — only contractors and subcontractors may register liens",
+   "Yes — professionals must use other remedies such as quantum meruit",
+   "No — but only if the engineer is also serving as prime consultant"],
+
+  ["Which of the following statements about the Construction Lien Act are TRUE?",
+   "A construction lien gives a subcontractor a claim against an owner even where no privity of contract with the owner exists",
+   "Liens under the Construction Lien Act never expire once registered",
+   "Only contractors, not engineers, can register liens under the Act",
+   "Construction liens can only be registered against commercial properties"],
+
+  // SUBSTANTIAL PERFORMANCE
+  ["What is the dollar threshold for Substantial Performance on an $8,500,000 contract?",
+   "$115,000 = 3% of first $1M + 2% of next $1M + 1% of remaining $6.5M",
+   "$85,000 = 1% of the total contract price",
+   "$255,000 = 3% of the total contract price",
+   "$170,000 = 2% of the total contract price"],
+
+  ["Has Substantial Performance been achieved if defects/incomplete work total $95,000 on an $8,500,000 contract (threshold = $115,000)?",
+   "Yes — $95,000 is below the $115,000 threshold",
+   "No — the $95,000 exceeds the standard 1% threshold of $85,000",
+   "Yes — but only if the owner consents to the certification in writing",
+   "No — design-build contracts require zero defects for substantial performance"],
+
+  ["When can the owner release the BASIC holdback to the design-builder?",
+   "45 days after the PUBLICATION of the certificate of substantial performance",
+   "45 days after the design-builder advises the owner's consultant of substantial performance",
+   "30 days after the issuance of the certificate of substantial performance",
+   "45 days after total performance is achieved"],
+
+  ["When can the owner release the FINISHING holdback?",
+   "45 days after the date of total performance",
+   "45 days after the publication of the certificate of substantial performance",
+   "30 days after the issuance of the certificate of total performance",
+   "45 days after the subcontractors confirm all deficiencies are corrected"],
+
+  ["What is the Substantial Performance threshold on an $85,000,000 Gas Turbine Contract?",
+   "$865,000 = 3% of first $1M + 2% of next $1M + 1% of remaining $83M",
+   "$850,000 = 1% of the total contract price",
+   "$1,000,000 — flat threshold applies for contracts over $50M",
+   "$2,550,000 = 3% of the total contract price"],
+
+  ["Has General Electric achieved Substantial Performance if it has NOT carried out the performance test ($1M) AND has not supplied spare parts ($750,000) on an $85M contract (threshold = $865,000)?",
+   "No — the incomplete work ($1,750,000) far exceeds the $865,000 threshold",
+   "Yes — the gas turbine is ready to operate, which is the primary purpose",
+   "Yes — spare parts and testing are accessories, not part of the 'work' for lien purposes",
+   "No — but only because the performance test was not completed"],
+
+  ["Does the Substantial Performance answer change if General Electric HAD already carried out the performance test, with only spare parts ($750,000) still outstanding?",
+   "Yes — with only $750,000 remaining, Substantial Performance would be achieved (below the $865,000 threshold)",
+   "No — the spare parts alone still exceed the $865,000 threshold",
+   "Yes — but only if the owner formally waives the spare parts requirement",
+   "No — performance testing must always be completed and verified before substantial performance can be certified"],
+
+  // ENGINEER ROLES IN CONSTRUCTION
+  ["In administering a construction contract, an engineer may be required to:",
+   "Make decisions affecting the rights of both the owner and the contractor",
+   "Only advocate for the owner who retained and is paying them",
+   "Only make routine administrative decisions that do not affect contract rights",
+   "Act as a binding arbitrator with full decision-making authority"],
+
+  ["Which of the following statements about engineering services agreements are CORRECT?",
+   "An engineering company providing services in Ontario can enter into an enforceable contract without a certificate of authorization from the PEO",
+   "An engineering company cannot legally limit its liability under an engineering services agreement",
+   "An engineer cannot act as an agent for a client under any circumstances",
+   "An engineer acting as a consultant does not owe a duty of care to the contractor on the project"],
+
+  // CONTRACT TYPES
+  ["Which of the following statements about contract types is INCORRECT?",
+   "Cost-plus contract arrangements are relatively simple to administer compared to a stipulated price contract",
+   "A stipulated price contract may be the best option if the owner has engaged consultants who have prepared a complete design",
+   "A cost-plus contract may be the only realistic option if a project is not fully designed and major uncertainties exist",
+   "A cost-plus with a guaranteed maximum price is a realistic alternative if the design is reasonably complete"],
+
+  // RAPIDCO SCENARIO
+  ["In the Rapidco/Buildemco scenario, the liquidated damages clause of $75,000/day is:",
+   "Enforceable as a genuine pre-estimate of damages — the contract stated it was based on Rapidco's actual daily costs",
+   "Unenforceable as a penalty clause because $75,000/day is unreasonably high",
+   "Automatically capped at $2,000,000 regardless of the number of delay days",
+   "Unenforceable because Rapidco failed to prove its actual damages in court"],
+
+  ["In the Rapidco/Buildemco scenario, Buildemco is in fundamental breach. This means:",
+   "Buildemco is liable for more than $2,000,000 in damages — the limitation of liability clause is unenforceable due to fundamental breach",
+   "Rapidco can recover a maximum of $2,000,000 under the limitation of liability clause",
+   "Rapidco can only recover the $750,000 in rail line damage",
+   "Rapidco cannot recover liquidated damages because they are considered a penalty clause"],
+
+  ["In the Rapidco scenario, if Buildemco showed actual daily damages were only $10,000/day (not $75,000), making the clause a penalty clause. What is the max Rapidco could recover?",
+   "$2,000,000 — the limitation of liability clause still caps Buildemco's total maximum exposure",
+   "$400,000 — 40 days × the actual proven $10,000/day damages",
+   "$750,000 — only the proven rail line damage is recoverable",
+   "$3,750,000 — all liquidated damages plus rail damage"],
+
+  ["In the ABC Co. tender scenario, which statement is TRUE?",
+   "ERU's bid was a legally binding Contract A (an irrevocable offer upon submission to ABC Co.)",
+   "ABC Co. was legally entitled to award the contract to ERU despite ERU's qualification about boulders",
+   "WDY can recover its $20,000 bid preparation costs and lost profits from ABC Co.",
+   "DC can successfully sue ABC Co. because DC submitted the most compliant bid"],
+
+  // DABOUS
+  ["The case of Dabous vs. Zuliani is a case dealing with:",
+   "Improper inspection services by an architect or engineer",
+   "Fundamental breach of a construction contract",
+   "Tendering disputes and Contract A / Contract B",
+   "Negligent misrepresentation in a geotechnical report"],
+
+  // FREE ADVICE
+  ["If an engineer provides free advice to someone:",
+   "The engineer will still be responsible for the adequacy of the advice",
+   "The engineer has no legal duty of care because no fee was charged",
+   "The engineer can only be liable if the advice was given in writing",
+   "The engineer is automatically protected from liability for gratuitous advice"],
+
+  // MORAL RIGHTS (SECOND VARIANT)
+  ["The attachment of red ribbons on the necks of the Canadian geese in the Eaton's Centre created a legal dispute between the landlord and the artist related to:",
+   "Moral rights",
+   "Design-build concepts",
+   "Insurance coverage disputes",
+   "Confidential information and trade secrets"],
+
+  // MISSING: DEFENDANT OBLIGATION IN NEGLIGENCE
+  ["If a plaintiff is successful in a negligence claim, the defendant:",
+   "Must compensate for any physical damages and may have to compensate for economic loss, depending on circumstances",
+   "Must always pay both physical damages and full economic loss",
+   "Must pay criminal fines in addition to civil damages",
+   "Is only liable if they are a licensed professional"],
+
+  // MISSING: CONSULTANT RESPONSIBILITY IN SUBSTANTIAL PERFORMANCE
+  ["What is the owner's consultant's responsibility if it is the contract administrator of a design-build agreement when Substantial Performance is claimed?",
+   "To certify that substantial performance has been achieved",
+   "To show no partiality to either the owner or the design-builder",
+   "To advise the design-builder that substantial performance has not been achieved",
+   "To immediately release the holdback to the design-builder"],
+
+  // MISSING: SUBCONTRACTOR LIEN TIMING
+  ["If a subcontractor to the design-builder is owed money and wishes to pursue a construction lien, it must:",
+   "Set the lawsuit down for trial within 2 years after the date of commencement of the lawsuit",
+   "Register its lien within 45 days after the expiry of the lien",
+   "Commence a lawsuit within 90 days after expiry of the lien",
+   "All of the above — register, commence, and set down within specified periods"],
+
+  // MISSING: RAPIDCO MAX RECOVERY WITHOUT LIMITATION CLAUSE
+  ["In the Rapidco/Buildemco scenario, if the limitation of liability clause were NOT included in the contract, the maximum amount which Rapidco could sue and reasonably expect to recover from Buildemco is:",
+   "$3,750,000 — liquidated damages ($3,000,000) plus rail line repair costs ($750,000)",
+   "$3,000,000 — liquidated damages only (40 days × $75,000)",
+   "$750,000 — rail line damage only",
+   "$2,000,000 — the cap still applies as an implied term"],
+
+  // MISSING: ENGINEER/CLIENT CONTRACT LIABILITY LIMIT
+  ["Which of the following statements about a contract between an engineer and her client is INCORRECT?",
+   "The engineer may limit her liability to the client for breach of contract but NOT for negligence — this distinction is incorrect in law",
+   "The client and the engineer may agree to vary the standard of care, but if the contract is silent, the court will apply the negligence standard",
+   "An engineer can limit liability under an engineering services agreement",
+   "A limitation clause must be brought to the other party's attention to be enforceable"],
+
+  // MISSING: ENGINEERING COMPANY FROM ANOTHER COUNTRY
+  ["Which of the following statements are CORRECT regarding engineering companies?",
+   "None of the above — all stated options contain incorrect statements",
+   "An engineering company from another country can enter into an enforceable contract in Ontario without a certificate of authorization from the PEO",
+   "An engineering company cannot legally limit its liability under an engineering services contract",
+   "An engineer acting as a consultant does not owe a duty of care to the contractor on the project"],
+
+  // MISSING: TWO PEOPLE ELIMINATE PERSONAL LIABILITY
+  ["If two people want to form a business and wish to try and eliminate personal liability, they would:",
+   "Incorporate a provincial or federal corporation",
+   "Form a general partnership",
+   "Register a limited partnership",
+   "Operate as a joint venture with a liability waiver"],
+
+  // MISSING: LETTER OF CREDIT AS THIRD PARTY SECURITY
+  ["Which of the following is a form of security of payment that requires the agreement of a third party?",
+   "Letter of credit",
+   "Engineering services agreement",
+   "Settlement agreement",
+   "Cash holdback retained by the owner"],
+
+  // MISSING: BUTTCON VS TORONTO HYDRO
+  ["The case of Buttcon vs. Toronto Hydro is a case dealing with:",
+   "A dispute over a request for proposals and the duty of fairness in tendering",
+   "Fundamental breach of a construction contract",
+   "Negligent misrepresentation in a geotechnical report",
+   "Improper inspection services during construction"],
+
+  // MISSING: LIBERAL CONSTRUCTION / CONTRACT A&B / PAROL EVIDENCE (TRUE)
+  ["Which of the following statements are TRUE?",
+   "Contract A and Contract B describe contracts that arise in a bid and tender procurement process; AND the Parol Evidence Rule deals with whether extraneous evidence can be used to interpret contract clauses",
+   "A court will apply a liberal construction approach to limitation of liability clauses",
+   "A contract is always enforceable even if the non-mistaken party knew of the other party's mistake at the time of signing",
+   "The Parol Evidence Rule allows courts to use all extraneous evidence to interpret contract terms"],
+
+  // MISSING: FORCE MAJEURE / BREACH = TERMINATE / SPECIFIC PERFORMANCE (FALSE)
+  ["Which of the following statements are FALSE?",
+   "The legal principle of equitable estoppel applies only to certain types of contracts such as service or performance contracts",
+   "The concept of force majeure will entitle the affected party to an extension of time to perform its obligations",
+   "Where one party breaches a fundamental term of a contract, the innocent party is entitled to terminate the contract",
+   "Specific performance is only available under certain circumstances as a remedy for breach of contract"],
+
+  // MISSING: PAROL EVIDENCE / SPECIFIC PERFORMANCE ALWAYS / FRUSTRATION (FALSE)
+  ["Which of the following statements are FALSE?",
+   "Specific performance is a remedy which is always available to a non-defaulting party where there has been a breach of contract",
+   "Courts will imply a term into a contract when necessary to give the contract business efficacy",
+   "The legal principle of frustration requires that performance becomes impossible, not just more expensive",
+   "The Parol Evidence Rule applies to documents or happenings prior to, or contemporaneous with, the making of the contract"],
+
+  // MISSING: DEFAULTING PARTY / ALL DAMAGES NO MATTER HOW REMOTE (FALSE)
+  ["Which of the following statements are FALSE?",
+   "The defaulting party to a contract must compensate the non-defaulting party for ALL damages no matter how remote or unreasonable the damages may be",
+   "Specific performance is a remedy which may in certain circumstances be available to a non-defaulting party",
+   "Courts will imply a term when it is necessary to give the contract 'business efficacy'",
+   "The legal principle of frustration requires that performance of the contract becomes impossible and not just more expensive"],
+
+  // MISSING: MINOR CAPACITY / PENALTY CLAUSES / DURESS (FALSE)
+  ["Which of the following statements are FALSE?",
+   "A minor does not have the legal capacity to enter into ANY contracts; AND penalty clauses are always enforceable under contract law",
+   "The Statute of Frauds requires certain types of contracts to be in writing",
+   "Most corporations have the legal capacity of a natural person to enter into a contract",
+   "Duress and undue influence are examples of a lack of genuine consent"],
+
+  // MISSING: FRAUDULENT MISREP / ENGINEER NOT PARTY / CONTRA PROFERENTUM (FALSE)
+  ["Which of the following statements are FALSE?",
+   "Contra proferentum is the legal principle whereby a court will interpret an ambiguous clause in favour of the party that DRAFTED the clause",
+   "If one party makes a fraudulent misrepresentation, the other party has the right to sue for damages",
+   "An engineer is not normally a party to a construction contract between an owner and a contractor",
+   "Contract A and Contract B are legal terms used to describe contracts that may arise in a bid and tender procurement process"],
+
+  // MISSING: LETTERS OF INTENT / STATUTE OF FRAUDS / CORPORATIONS (FALSE)
+  ["Which of the following statements are FALSE?",
+   "Letters of intent are always enforceable; AND the Statute of Frauds requires ALL contracts to be in writing",
+   "Corporations have the legal capacity to enter into binding and enforceable contracts",
+   "Some contracts must be in writing under the Statute of Frauds",
+   "Letters of intent may be enforceable depending on their content and the parties' intentions"],
+
+  // MISSING: MEMORANDUMS OF UNDERSTANDING / MAIL ACCEPTANCE / QUANTUM MERUIT (FALSE)
+  ["Which of the following statements are FALSE?",
+   "Memorandums of understanding are always enforceable; AND if an offer is accepted by mail, the contract is formed when the mail is received by the other party; AND quantum meruit enforces gratuitous promises",
+   "An offer may be accepted by mail and the contract is formed when the letter of acceptance is posted",
+   "Quantum meruit is a legal principle applied when there are no contract provisions dealing with the contract price",
+   "Memorandums of understanding may or may not be legally enforceable depending on their wording"],
+
+  // MISSING: HADLEY VS BAXENDALE / DRUNKEN ADULTS / CONTRACTS IN WRITING (FALSE)
+  ["Which of the following statements are FALSE?",
+   "Hadley vs. Baxendale is a leading case dealing with quantum meruit; AND only drunken adults can rely on the defence of duress; AND contracts are only enforceable if in writing",
+   "Hadley vs. Baxendale is a leading case dealing with remoteness of damages",
+   "A minor has the legal capacity to enter into contracts for necessities of life",
+   "Most offers are revocable even if stated to be irrevocable, unless special formalities are followed"],
+
+  // MISSING: ALL OF ABOVE FOR DURESS
+  ["Which of the following statements are TRUE about duress and undue influence?",
+   "Types of duress include economic duress and threatened violence; Gotaverken Energy Systems vs. Cariboo Pulp and Paper deals with duress; an innocent party must take prompt action when undue influence is removed — all of the above",
+   "Duress only includes physical threats of violence — economic duress is not recognized",
+   "Undue influence requires no prompt action by the innocent party once the threat is removed",
+   "The Gotaverken case dealt with equitable estoppel, not duress"],
+
+  // MISSING: ENGINEER ACTING AS AGENT / NO CONCURRENT LIABILITY (FALSE)
+  ["Which of the following statements are TRUE about engineers in construction?",
+   "Engineers may be required to act as a client's agent; AND in administering a construction contract, an engineer may make decisions affecting the rights of both the owner and contractor",
+   "Engineers can never be concurrently liable for breach of contract and for negligence",
+   "An engineer administering a construction contract owes duties only to the owner who retained them",
+   "Engineers may act as a client's agent only if specifically licensed to do so by the PEO"],
+
+  // MISSING: TRUNORTH / MINOR CAPACITY / PENALTY CLAUSES (FALSE)
+  ["Which of the following statements are FALSE?",
+   "Trunorth Exploration vs. Murphy is one of the leading cases in Canada dealing with equitable estoppel; AND penalty clauses are enforceable under contract law",
+   "Conwest Exploration vs. Letain is one of the leading cases dealing with equitable estoppel",
+   "A minor has the legal capacity to enter into certain types of contracts",
+   "Penalty clauses that are not a genuine pre-estimate of damages are generally unenforceable"],
+
+  // MISSING: SPECIFIC PERFORMANCE AVAILABLE SOMETIMES / IMPLIED TERMS / IMPOSSIBILITY (FALSE THAT IS STATED AS IMPOSSIBILITY = FRUSTRATION)
+  ["Which of the following statements are FALSE? (select the statement that is INCORRECT)",
+   "The legal principle of impossibility requires that performance of the contract becomes impossible and not just more expensive — this is FALSE: the correct principle is called FRUSTRATION, not impossibility",
+   "Specific performance is a remedy which may in certain circumstances be available to a non-defaulting party",
+   "Courts will imply a term into a contract when necessary to give the contract business efficacy",
+   "Implied terms can be expressly excluded under the terms of a contract"],
+
+  // FORMS OF SECURITY - UNCONDITIONAL LETTER OF CREDIT
+  ["Which forms of security is the easiest to take advantage of?",
+   "Unconditional letter of credit",
+   "Guarantees",
+   "Performance bond",
+   "Cash holdback retained by the owner"],
+
+  // PROFESSIONAL ENGINEERS ACT - 12 MONTH LIABILITY
+  ["The Professional Engineers Act provides that:",
+   "An engineer can never be liable 12 months after his or her services were actually performed or should have been performed",
+   "An engineer is exempt from civil liability entirely once registered as a P.Eng.",
+   "An engineer's liability is capped at a fixed dollar amount regardless of the nature of the claim",
+   "The Act has no bearing on an engineer's liability under tort law — tort is judge-made law only"],
+
+  // STIPULATED PRICE CONTRACT - UNIT PRICES (FALSE)
+  ["Which of the following statements are FALSE?",
+   "A stipulated price contract contains unit prices and the final contract price is determined by the actual number of units to complete the work — this describes a unit price contract, not a stipulated price contract",
+   "A guaranteed maximum price contract is a hybrid between a fixed price contract and a cost-plus contract",
+   "Contra proferentum is the principle whereby a court interprets an ambiguous clause in favour of the party that did NOT draft it",
+   "A cost-plus contract may be the only realistic option if a project is not fully designed"],
+
+  // CONTRACT A IS IRREVOCABLE OFFER - ERU QUALIFIED BID
+  ["In the ABC Co. tender scenario, which of the following is a TRUE statement regarding ERU's qualified bid?",
+   "ERU's bid was a legally binding Contract A — an irrevocable offer — even though it contained a qualification about boulders",
+   "ABC Co. was legally entitled to award the contract to ERU because it was the lowest bid",
+   "ERU's qualification about boulders meant its bid was non-compliant and could not form Contract A",
+   "ABC Co. could ignore WDY's arithmetic mistake and accept WDY's original bid price"],
+
+  // ABC CO. — WDY AND DC SUING — NONE OF THE ABOVE
+  ["In the ABC Co. tender scenario, if WDY and DC each commenced an action against ABC Co., which statement is CORRECT?",
+   "None of the above — neither WDY nor DC can straightforwardly recover bid prep costs and lost profits as described in the listed options",
+   "DC could sue to recover its $20,000 bid prep costs and all of its profit margin from ABC Co.",
+   "WDY could not sue ABC Co. because its corrected price was the highest bid",
+   "DC would be able to sue ABC Co. to recover damages even though it was not the lowest bidder"],
+
+  // TENDERING - OLD APPROACH RON ENGINEERING
+  ["Which of the following statements about tendering law is CORRECT?",
+   "The old approach to tendering disputes was based on Ron Engineering, which applied the legal doctrine of mistake",
+   "The new approach to tendering disputes is based on the court decision of Belle River which applied the Contract A/Contract B approach",
+   "The Supreme Court of Canada in the Triple N Earthdiggers decision established that an owner owes a duty of good faith to all compliant bidders",
+   "Both the Ron Engineering doctrine and the Contract A/Contract B approach were developed simultaneously"],
+
+  // CONTRA PROFERENTUM AND HADLEY V BAXENDALE (TRUE)
+  ["Which of the following statements are CORRECT?",
+   "Hadley v Baxendale is a leading case dealing with fundamental breach of contract; AND an ambiguity in a limitation of liability clause will be strictly construed by a court",
+   "Contra proferentum ensures one party does not take advantage of the other party's mistake",
+   "Hadley v Baxendale established the duty of good faith in tendering",
+   "An ambiguity in a limitation of liability clause is always resolved in favour of the party that drafted it"],
+
+  // FORCE MAJEURE EXTENSION OF TIME (FALSE)
+  ["Which of the following statements are FALSE?",
+   "The legal principle of equitable estoppel applies only to certain types of contracts such as service or performance contracts — this is FALSE: equitable estoppel is a general contract principle",
+   "The concept of force majeure will entitle the affected party to an extension of time to perform its obligations under the contract",
+   "Specific performance is a remedy which may in certain circumstances be available to a non-defaulting party where there has been a breach of contract",
+   "Courts will imply a term into a contract when necessary to give the contract business efficacy"],
+
+  // MINOR / STATUTE OF FRAUDS / DURESS = LACK OF CAPACITY (FALSE)
+  ["Which of the following statements are FALSE?",
+   "A minor does not have the legal capacity to enter into any contracts; AND duress and undue influence are examples of a lack of consideration",
+   "The Statute of Frauds requires some contracts to be in writing",
+   "Most corporations have the legal capacity of a natural person to enter into a contract",
+   "Duress and undue influence are examples of factors that vitiate genuine consent"],
+
+  // PAROL EVIDENCE - ALL EXTRANEOUS EVIDENCE (FALSE)
+  ["Which of the following statements are FALSE?",
+   "The parol evidence rule provides that ALL extraneous evidence will be allowed to interpret any contract term — this is FALSE: the rule generally excludes such evidence",
+   "Specific performance is a remedy which is available to a non-defaulting party under certain circumstances",
+   "The legal principle of frustration requires that performance of the contract becomes impossible and not just more expensive",
+   "Courts will imply a term when it is necessary to give the contract 'business efficacy'"],
+
+  // ENGINEER RETAINED BY DESIGN-BUILDER OWES DUTY TO OWNER
+  ["Which of the following statements are CORRECT?",
+   "An engineer retained by a contractor on a design-build project to prepare construction drawings owes a duty of care to the owner of the project",
+   "Three types of misrepresentation include innocent, negligent, and irrefutable misrepresentation",
+   "An engineering company providing services under a contract with an owner can only be liable for breach of contract",
+   "An engineer retained by a contractor owes no duty of care to the owner since there is no privity of contract"],
+
+  // STIPULATED PRICE vs. COST PLUS — COST PLUS SIMPLE TO ADMINISTER (FALSE)
+  ["Which of the following statements is INCORRECT about contract types?",
+   "Cost-plus contract arrangements are relatively simple to administer compared to a stipulated price contract — this is INCORRECT: cost-plus is more complex to administer",
+   "A stipulated price contract may be the best option if the owner has engaged consultants who have prepared a complete design",
+   "A cost-plus contract may be the only realistic option if a project is not fully designed and major uncertainties exist",
+   "A cost-plus with a guaranteed maximum price is a realistic alternative if the design is reasonably complete"],
+
+  // REPUDIATION — CALCULATE DAMAGES DATE OF SIGNING (FALSE)
+  ["Which of the following statements about repudiation are TRUE?",
+   "A party may have repudiated if it announced by words or actions that it had no intention of completing; AND the innocent party may elect to accept repudiation or continue with the contract",
+   "In the case of a repudiation, damages are calculated as of the date of signing the contract",
+   "The innocent party must always accept the other party's repudiation immediately",
+   "Repudiation only occurs when a party formally writes to the other party stating it will not complete"],
+
+  // PENALTY CLAUSES / CONTRACT A CONTRACT B (NONE OF THE ABOVE)
+  ["Which of the following statements are CORRECT?",
+   "None of the above — all listed statements contain errors",
+   "Contract A/Contract B is a legal principle applied to ensure a party does not take advantage of the other's mistake",
+   "Penalty clauses in contracts are sometimes enforceable",
+   "A non-defaulting party can only sue for breach of contract to recover indirect or consequential damages"],
+
+  // ARBITRATION AGREEMENT - DISPUTE
+  ["An agreement between two parties may require that a dispute be:",
+   "Arbitrated; the decision of the arbitrator(s) be final and binding; the parties will share administrative costs — all of the above",
+   "Only mediated — arbitration requires a separate standalone agreement in all cases",
+   "Resolved by the courts only — arbitration clauses are generally unenforceable in Canada",
+   "Decided within 30 days or the right to arbitrate is automatically waived"],
+
+  // ARBITRATION ACT RIGHTS OF APPEAL
+  ["Which of the following statements about arbitration are CORRECT?",
+   "Mediation is an alternative dispute resolution mechanism; AND the Arbitration Act of Ontario provides for certain rights to have decisions of an arbitrator appealed to a court of law",
+   "The decisions of an arbitrator are always final and binding — no appeal is ever permitted",
+   "The use of dispute resolution boards is an illegal method of dealing with disputes",
+   "The Arbitration Act of Ontario does not allow any decisions of an arbitrator to be appealed to a court of law"],
+
+  // INNOCENT MISREPRESENTATION - OTHER PARTY RIGHT TO DAMAGES (FALSE)
+  ["Which of the following statements are FALSE?",
+   "If one party makes an innocent misrepresentation, the other party has the right to sue for damages — this is FALSE: innocent misrepresentation only gives rise to rescission, not damages",
+   "Contra proferentum is the legal principle whereby a court will interpret an ambiguous clause in favour of the party that did NOT draft the clause",
+   "A guaranteed maximum price contract is a hybrid between a fixed price contract and a cost-plus contract",
+   "If one party makes a fraudulent misrepresentation, the other party has the right to sue for damages"],
+
+  // ENGINEER CONCURRENTLY LIABLE / DABOUS / ADMINISTERING CONTRACT
+  ["Which of the following statements are TRUE?",
+   "Dabous vs. Zuliani is a case dealing with inspection services; engineers can be concurrently liable for breach of contract and for negligence; an engineer may make decisions affecting the rights of both the owner and contractor — all of the above",
+   "Engineers can never be concurrently liable for breach of contract and for negligence",
+   "The Dabous vs. Zuliani case dealt with fundamental breach of a construction contract",
+   "In administering a construction contract, an engineer must always side with the owner who retained them"],
+
+  // FRAUDULENT MISREP / ENGINEER NOT PARTY / CONTRACT A NONE ARE FALSE
+  ["Which of the following statements are FALSE?",
+   "None of the above — all listed statements are actually correct",
+   "If one party made a fraudulent misrepresentation, the other party has the right to sue for damages",
+   "An engineer is not normally a party to a construction contract between an owner and a contractor",
+   "Contract A and Contract B are legal terms used to describe contracts that may arise in a bid and tender procurement process"],
+
+  // ARBITRATION - NEGOTIATION MEDIATION + COURTS ALMOST ALWAYS ENFORCE
+  ["Which of the following statements are TRUE regarding dispute resolution?",
+   "Negotiation, mediation and arbitration are forms of dispute resolution; courts almost always enforce arbitration agreements; the rights of appeal under the Arbitration Act are limited; dispute resolution boards and partnering are alternate forms of dispute resolution — all of the above",
+   "Courts rarely enforce arbitration agreements — parties may always choose to litigate instead",
+   "Dispute resolution boards are formal court-supervised mechanisms",
+   "Partnering agreements eliminate all disputes and are legally binding on all parties"],
+
+  // ON THE MARK BOUTIQUE SCENARIO - BURDEN OF PROOF
+  ["In the negligence claim against Engineering Ltd (On the Mark Boutique scenario), OTMB must prove its claim:",
+   "On a balance of probabilities",
+   "Beyond a reasonable doubt",
+   "Beyond a shadow of doubt",
+   "With absolute certainty"],
+
+  // ON THE MARK BOUTIQUE SCENARIO - IF SUCCESSFUL, ENGINEERING LTD MUST
+  ["If OTMB is successful with its negligence claim against Engineering Ltd, Engineering Ltd must:",
+   "Compensate OTMB for physical damages and economic loss, depending on circumstances",
+   "Pay criminal fines in addition to civil compensation",
+   "Pay no compensation because the building was constructed by Contractor Co., not Engineering Ltd",
+   "Stop providing services to all of its other clients pending resolution"],
+
+  // ON THE MARK BOUTIQUE SCENARIO - STANDARD OF CARE
+  ["In the trial for negligence against Engineering Ltd (On the Mark Boutique case), the applicable standard of care is:",
+   "The reasonable engineer's standard",
+   "Not applicable if the engineer is inexperienced",
+   "Only the Ontario Building Code — no other standard applies",
+   "The subjective standard based on what this particular engineer believed was reasonable"],
+
+  // ON THE MARK BOUTIQUE SCENARIO - LAW OF NEGLIGENCE IMPOSES DUTIES
+  ["In the On the Mark Boutique scenario, the law of negligence imposes duties on:",
+   "All persons generally, including corporations",
+   "Only professional persons such as engineers and architects",
+   "Only professional persons and corporations — not individuals",
+   "Nobody — negligence is a criminal concept, not a civil one"],
+
+  // DURESS - TWO TYPES ARE THREATENED VIOLENCE + ECONOMIC
+  ["Which of the following statements about duress are TRUE?",
+   "Two types of duress are threatened violence and economic duress",
+   "Duress only includes physical threats of violence — economic duress is not recognized in Canada",
+   "Undue influence and duress are exactly the same legal concept",
+   "Courts will never recognize economic pressure as a form of duress"],
+
+  // ENGINEER ACT AS AGENT + ADMINISTERING CONTRACT DECISIONS
+  ["Which of the following statements about engineers in construction are TRUE?",
+   "Engineers may be required to act as a client's agent; AND in administering a construction contract, an engineer may make decisions affecting the rights of both the owner and contractor",
+   "Engineers can never be concurrently liable for breach of contract and for negligence",
+   "An engineer administering a construction contract owes duties only to the owner who retained them",
+   "Engineers may act as a client's agent only if specifically licensed to do so by the PEO"],
+
+  // CONWEST VS LETAIN - LEADING CASE EQUITABLE ESTOPPEL
+  ["Which of the following statements are TRUE?",
+   "The case of Conwest Exploration vs. Letain is one of the leading cases in Canada dealing with the concept of equitable estoppel",
+   "A minor has the capacity to enter into any types of contracts",
+   "Penalty clauses are always enforceable under contract law",
+   "The Conwest case dealt with product liability and duty of care"],
+
+  // TRUNORTH EXPLORATION - NOT A LEADING CASE (FALSE)
+  ["Which of the following statements are FALSE?",
+   "The case of Trunorth Exploration vs. Murphy is one of the leading cases in Canada dealing with equitable estoppel; AND penalty clauses are enforceable under contract law",
+   "Conwest Exploration vs. Letain is one of the leading cases dealing with equitable estoppel",
+   "A minor has the legal capacity to enter into certain types of contracts",
+   "Penalty clauses that are not a genuine pre-estimate of damages are generally unenforceable"],
+
+  // HADLEY VS BAXENDALE ALL FALSE
+  ["Which of the following statements are FALSE?",
+   "Hadley vs. Baxendale is a leading case dealing with quantum meruit; AND only drunken adults can rely on the defence of duress; AND contracts are only enforceable if in writing — all three are false",
+   "Hadley vs. Baxendale is a leading case dealing with remoteness of damages",
+   "A minor has the legal capacity to enter into contracts for necessities of life",
+   "Most offers are revocable even if stated to be irrevocable, unless special formalities are followed"],
+
+  // LETTER OF CREDIT / GUARANTEE - FORMS OF SECURITY THAT AFFECT CREDIT CAPACITY
+  ["Which forms of security of payment affects a grantor's credit capacity?",
+   "Letters of credit — they require the bank to set aside credit on behalf of the grantor",
+   "Performance bonds — the surety deducts from the contractor's credit line",
+   "Parent company guarantees — the parent's credit is always affected",
+   "Cash holdbacks — the owner's credit capacity is reduced by the holdback amount"],
+
+  // Q5: damages intended to compensate plaintiff
+  ["If a plaintiff is awarded damages for tort, the damages are intended to:",
+   "Compensate the plaintiff",
+   "Punish the defendant for wrongdoing",
+   "Deter future tortfeasors in the industry",
+   "Cover the plaintiff's legal fees and court costs"],
+
+  // Q6: Slander = same as defamation
+  ["Slander is:",
+   "The same as defamation",
+   "A criminal offence distinct from defamation",
+   "Only actionable if the victim suffers financial loss",
+   "Only applicable to written statements, not spoken ones"],
+
+  // Q41: Based on the theory of precedent, which court's decisions take precedence among Ontario courts?
+  ["Based on the theory of precedent, among Ontario courts, which court's decisions would take precedence?",
+   "Supreme Court of Ontario (Superior Court of Justice)",
+   "Ontario Court of Appeal",
+   "Divisional Court",
+   "Ontario Court of Justice"],
+
+  // Q48: precedent — a and c above (must follow higher court + SCC followed by all)
+  ["Which of the following principles apply to the theory of precedent? (a) A court must follow the decision of a higher court (b) A court must follow the decision of another judge of the same court (c) The decisions of the Supreme Court of Canada must be followed by all courts",
+   "A court must follow the decision of a higher court; AND the decisions of the Supreme Court of Canada must be followed by all courts — (a) and (c) above",
+   "All of the above — (a), (b) and (c)",
+   "Only (c) — the SCC is supreme and its decisions override all lower courts",
+   "Only (b) — judges must follow decisions of colleagues at the same level for consistency"],
+
+  // Q57: two types of duress — threatened violence only (the answer from text), NOT undue influence
+  ["Which of the following statements are TRUE? (a) Two types of duress are threatened violence and undue influence (b) Courts always adopt a strict construction approach to contract interpretation (c) Courts will always look to extraneous evidence when interpreting the terms of a contract",
+   "Two types of duress are threatened violence — (a) is partially true but 'undue influence' is not itself a type of 'duress'; (b) and (c) are false",
+   "All of the above — (a), (b) and (c)",
+   "Both (a) and (c) — duress includes undue influence and courts always use extraneous evidence",
+   "None of the above — duress has no recognized types in Canadian law"],
+
+  // Q60: both a and c — minor no capacity + duress = lack of consideration (FALSE)
+  ["Which of the following statements are FALSE? (a) A minor does not have the legal capacity to enter into any contracts (b) The Statute of Frauds requires some contracts to be in writing (c) Duress and undue influence are examples of a lack of consideration",
+   "Both (a) and (c) — a minor CAN enter into contracts for necessities; and duress/undue influence are lack of GENUINE CONSENT, not lack of consideration",
+   "Both (b) and (c) — the Statute of Frauds applies to all contracts and duress is a consideration issue",
+   "(a) only — the Statute of Frauds and duress statements are both correct",
+   "None of the above — all three statements are correct"],
+
+  // Q62: consideration may consist of exchange of promises — ONLY that, not quantum meruit or letters of intent never enforceable
+  ["Which of the following statements are TRUE? (a) Consideration may consist of an exchange of promises to provide something of value (b) Quantum Meruit is the legal principle by which a court may enforce an otherwise unenforceable gratuitous promise (c) Letters of intent are only expressions of interest and are never enforceable",
+   "Only (a) — consideration may consist of an exchange of promises to provide something of value",
+   "All of the above — (a), (b) and (c)",
+   "Both (a) and (b)",
+   "Both (b) and (c)"],
+
+  // Q71: all of the above — special formalities, most offers revocable, offers must be accepted in entirety
+  ["Which of the following statements are TRUE? (a) Special formalities are required to ensure irrevocability of an offer (b) Most offers are revocable even if stated to be irrevocable (c) Offers must be accepted in their entirety, otherwise it is simply a counter-offer",
+   "All of the above — (a), (b) and (c) are all correct",
+   "Only (b) and (c)",
+   "Only (a) and (b)",
+   "Only (a) — most offers are irrevocable once made"],
+
+  // Q72: OHS highest risk — construction management (no answer listed in text, but construction management is correct)
+  ["Which of the following project structures has the highest risk when it comes to the Occupational Health and Safety Act? (a) Traditional (b) Design-build (c) Construction management (d) Multi-designers",
+   "Construction management — the owner takes on the 'constructor' role with direct trade contracts",
+   "Traditional — the general contractor carries all risk",
+   "Design-build — the design-builder assumes all OHS risk",
+   "Multi-designers — the coordination risk is highest with multiple designers"],
+
+  // Q87: vicarious liability — employer AND employee both responsible (a) and (c)
+  ["When an employee acting within the reasonable scope of his or her responsibility commits negligence, vicarious liability means that: (a) The employer is responsible (b) The employee is not responsible (c) The employee is responsible",
+   "Both the employer AND the employee are responsible — (a) and (c)",
+   "Only the employer is responsible — the employee has no personal liability under vicarious liability",
+   "Only the employee is responsible — vicarious liability shifts blame to the employee",
+   "Neither is responsible if the employee was acting within the scope of their job"],
+
+  // Q89: courts will only look to express terms — FALSE
+  ["Which of the following statements is FALSE? (a) Courts will only look to the express terms of a contract in all cases (b) Some contractual terms may be implied unless they are specifically excluded in the contract (c) Courts will imply a term when it is necessary to give the contract 'business efficacy'",
+   "(a) is FALSE — courts will only look to the express terms of a contract in all cases",
+   "(b) is FALSE — terms can never be implied into a contract",
+   "(c) is FALSE — courts never imply terms into contracts",
+   "Both (b) and (c) are false"],
+
+  // Q90: both a and b — email acceptance and insufficient consideration both do NOT negatively affect enforceability
+  ["Which of the following will NOT negatively affect the enforceability of the contract? (a) The offer and acceptance were communicated by email (b) The consideration given was not sufficient (c) The contract contemplates that someone will commit a criminal act",
+   "Both (a) and (b) — email acceptance is valid and courts do not assess adequacy of consideration",
+   "Only (b) — email acceptance is not legally valid in Canada",
+   "Only (a) — courts will void contracts with inadequate consideration",
+   "None — all three factors negatively affect enforceability"],
+
+  // Q91: all false — force majeure only certain types, breach=always terminate, specific performance always
+  ["Which of the following statements is FALSE? (a) The legal principle of force majeure applies only to certain types of contracts such as services or performance contracts (b) Where one party breaches any term of a contract the innocent party is always entitled to terminate the contract (c) Specific performance and injunctions are remedies which are always available",
+   "All of the above — (a), (b) and (c) are all false statements",
+   "Only (a) — force majeure applies only to service contracts",
+   "Both (b) and (c) — parties can always terminate and specific performance is always available",
+   "None — all three statements are correct"],
+
+  // Q101: both a and d — negotiation/mediation/arb and DRB/partnering
+  ["Which of the following statements are CORRECT? (a) Negotiation, mediation and arbitration are forms of dispute resolution (b) The decisions of an arbitration panel can never be binding upon the parties (c) The Arbitration Act of Ontario does not allow decisions of an arbitrator to be appealed (d) Dispute resolution boards and partnering are alternate forms of dispute resolution",
+   "Both (a) and (d) — negotiation/mediation/arbitration are forms of dispute resolution AND DRBs/partnering are alternate forms",
+   "Both (a) and (b) — arbitration is a form of dispute resolution and its decisions are never binding",
+   "Both (b) and (c) — arbitration decisions are never binding and cannot be appealed",
+   "All of the above — (a), (b), (c) and (d) are all correct"],
+
+  // Q103: both c and d — courts apply equitable estoppel when needed + courts won't let offeree accept if knows of mistake
+  ["Which of the following statements is CORRECT? (a) Courts can use Quantum Meruit to prevent an engineer from charging too much (b) The Parol Evidence Rule applies to verbal statements but not to documents such as letters (c) Courts will apply equitable estoppel whenever necessary to prevent an unfair result (d) Courts will not permit a party to accept an offer if the offeree knows the offeror has made a mistake",
+   "Both (c) and (d) — courts apply equitable estoppel when needed AND will not permit an offeree to accept when they know the offeror has made a mistake",
+   "Both (a) and (b) — quantum meruit prevents overcharging and parol evidence only covers verbal statements",
+   "Both (a) and (c) — quantum meruit and equitable estoppel serve similar purposes",
+   "Only (d) — courts intervene only in cases where an offeree exploits a mistake"],
+
+  // Q113: none of the above — only 3 types misrep but 3rd is FRAUDULENT not criminal; courts DO adopt liberal approach; courts DO consider implied terms
+  ["Which of the following statements are TRUE? (a) There are only three types of misrepresentation: innocent, negligent and criminal (b) Courts never adopt a liberal approach to contract interpretation (c) Courts will never consider implied terms in interpreting a contract",
+   "None of the above — (a) is wrong (it's fraudulent not criminal); (b) is wrong (courts can adopt liberal approaches); (c) is wrong (courts do consider implied terms)",
+   "All of the above — (a), (b) and (c) are all correct",
+   "Only (a) — the three types include criminal misrepresentation",
+   "Both (b) and (c) — courts never use liberal interpretation or implied terms"],
+
+  // Q118: incorrect — parties may define other breaches (this IS correct, so it's NOT incorrect)
+  ["Which of the following statements about repudiation is INCORRECT? (a) Repudiation occurs when one party announces by words or action that it had no intention of completing the contract (b) The innocent party may elect to continue with the contract and sue for the contract price (c) The general principle of damages is to put the innocent party in the position it would have been in had the contract been completed (e) In addition to common law rights to terminate, the parties may define other breaches of contract which will entitle the other to terminate",
+   "Statement (e) is INCORRECT as written — it is actually CORRECT that parties may define additional grounds for termination in the contract",
+   "Statement (a) is incorrect — repudiation can only occur in writing",
+   "Statement (b) is incorrect — the innocent party must always immediately terminate",
+   "Statement (c) is incorrect — damages are calculated from the date of signing, not breach"],
+
+  // Q119: both a and b are incorrect — engineer cannot limit liability (false), engineer can limit for K but not negligence (false)
+  ["Which of the following statements about a contract between an engineer and her client is INCORRECT? (a) The engineer may not limit her liability to the client for breach of contract or negligence to less than the amount of insurance available (b) The engineer may limit her liability to the client for breach of contract but NOT for negligence",
+   "Both (a) and (b) are incorrect — an engineer CAN limit liability for both breach of contract and negligence by agreement",
+   "Only (a) is incorrect — the engineer cannot limit below insurance coverage but can limit for negligence",
+   "Only (b) is incorrect — engineers can limit for negligence but not for breach of contract",
+   "Neither is incorrect — both accurately describe the law"],
+
+  // Q132: all of the above — statute of frauds, force majeure events, equitable estoppel = gratuitous promises
+  ["Which of the following statements are TRUE? (a) The Statute of Frauds requires that certain types of contracts must be in writing (b) Force majeure events are events that occur during the performance of a contract that are beyond a person's control (c) Equitable estoppel is a contract principle dealing with gratuitous promises",
+   "All of the above — (a), (b) and (c) are all true",
+   "Only (a) and (b) — equitable estoppel deals with unconscionable reliance, not gratuitous promises",
+   "Only (b) and (c) — the Statute of Frauds requires ALL contracts to be in writing",
+   "Only (a) — force majeure and equitable estoppel are not legal principles recognized in Ontario"],
+
+  // Q160: P.Eng. negligent — plaintiff proved 3 elements (duty, breach, damage)
+  ["If a P. Eng. is determined in court to be negligent under tort law, this means:",
+   "The plaintiff proved that the P. Eng. owed a duty of care to the plaintiff, that the P. Eng. breached the duty of care, and that the breach caused damage to the plaintiff",
+   "The P. Eng. must be an employer for negligence to be established",
+   "The P. Eng. is strictly liable — no further proof of elements is required",
+   "The P. Eng. acted with criminal intent in causing the damage"],
+
+  // Q162: all of the above false — statute of frauds requires all contracts (false), minor no capacity (false), duress=lack of capacity (false), all corporations natural person (false)
+  ["Which of the following statements are FALSE? (a) The Statute of Frauds requires all contracts to be in writing (b) A minor does not have the legal capacity to enter into a contract (c) Duress and undue influence are examples of a lack of capacity (d) All corporations have all the legal capacity of a natural person",
+   "All of the above — (a), (b), (c) and (d) are all false statements",
+   "Only (a) and (b) — the Statute of Frauds does apply to all contracts and minors truly lack capacity",
+   "Only (c) and (d) — duress is correctly a capacity issue and corporations match natural persons",
+   "None — all four statements are actually correct"],
+
+  // Q163: law of negligence — none of the above (it applies to all persons, not just engineers/professionals)
+  ["The law of negligence: (a) Applies only to engineers (b) Applies only to professionals (c) Applies only to professionals and their employers",
+   "None of the above — the law of negligence applies to all persons generally",
+   "(b) — it applies only to professionals",
+   "(a) — it was designed specifically for engineers",
+   "(c) — it applies to professionals and their employers only"],
+
+  // Q174: both b and c — acceptance must be clearly communicated + special formalities for irrevocability
+  ["Which of the following statements are TRUE? (a) An offer can never be withdrawn before acceptance (b) Acceptance of an offer must be clearly communicated (c) Special formalities are required to ensure irrevocability of an offer",
+   "Both (b) and (c) — acceptance must be clearly communicated AND special formalities are required for irrevocability",
+   "All of the above — (a), (b) and (c) are all correct",
+   "Only (b) — acceptance must be communicated; offers can always be revoked and no formalities are needed",
+   "Both (a) and (b) — offers can never be withdrawn and acceptance must be clearly communicated"],
+
+  // Q176: all of the above false — Hadley = quantum meruit (false), only drunken adults = duress (false), contracts only enforceable in writing (false)
+  ["Which of the following statements are FALSE? (a) The case of Hadley vs. Baxendale is one of the leading cases in Canada dealing with the concept of Quantum Meruit (b) Only drunken adults can rely on the defence of duress or undue influence (c) Contracts are only enforceable if they are in writing",
+   "All of the above — Hadley vs. Baxendale deals with remoteness of damages (not quantum meruit); duress is not limited to drunken adults; and oral contracts can be enforceable",
+   "Only (a) — Hadley does relate to quantum meruit; (b) and (c) are actually correct",
+   "Both (b) and (c) — drunken adults can claim duress and contracts must always be in writing",
+   "None — all three are actually correct statements"],
+
+  // Q178: FALSE — intra proferentum is described as interpreting in favour of the party that did NOT draft, but the correct name is CONTRA proferentum
+  ["Which of the following statements are FALSE? (a) If one party made a fraudulent misrepresentation, the other party has the right to sue for damages (b) An engineer is not normally a party to a construction contract between an owner and a contractor (c) The case of Buttcon vs. Toronto Hydro is a case dealing with a dispute over a request for proposals and the duty of fairness (d) 'Intra proferentum' is a legal principle whereby a court will interpret an ambiguous clause in favor of the party that did not draft the clause",
+   "(d) is FALSE — 'Intra proferentum' is not the correct term; the correct principle is CONTRA proferentum (which interprets ambiguity against the drafter, not in favour of the non-drafter)",
+   "(a) is FALSE — a fraudulent misrepresentation victim has no right to sue for damages",
+   "(b) is FALSE — engineers are always direct parties to construction contracts",
+   "None of the above — all four statements are correct"],
+
+  // Q179: both c and d — contract A/B in tender + parol evidence rule deals with extraneous evidence
+  ["Which of the following statements are TRUE? (a) A court will apply a liberal construction approach to the interpretation of limitation of liability clauses (b) A contract is always enforceable even if the non-mistaken party knew of the other party's mistake at contract signing (c) Contract A and Contract B are legal terms used to describe contracts that may arise in a bid and tender procurement process (d) The Parol Evidence Rule deals with whether extraneous evidence can be used to interpret contract clauses",
+   "Both (c) and (d) — Contract A/B are legal tender procurement terms AND the Parol Evidence Rule governs use of extraneous evidence",
+   "Both (a) and (b) — courts always liberally interpret limitation clauses and contracts are always enforceable despite known mistakes",
+   "All of the above — (a), (b), (c) and (d) are all correct",
+   "Only (c) — the Parol Evidence Rule is not about extraneous evidence"],
+
+  // Q210: law of negligence — 'on all persons generally on corporations only' (note: odd phrasing from source)
+  ["The law of negligence imposes duties on: (a) nobody (b) on all persons, generally on corporations only (c) on professional persons only (d) on professional persons and corporations only",
+   "On all persons generally — the law of negligence is not limited to any class of person or corporation",
+   "Only on professional persons such as engineers",
+   "Only on professional persons and corporations",
+   "Nobody — negligence is governed by contract law, not tort law"],
+
+  // Q211: rapidco - fundamental breach — liable for more than $2M
+  ["In the Rapidco/Buildemco scenario, which of the following statements are TRUE? (a) Buildemco is not liable for damages to the adjacent rail lines (b) Rapidco can sue and recover from Buildemco all of its damages (c) The liquidated damages provision is a penalty clause and is not enforceable (d) Buildemco is in fundamental breach of the contract and therefore is liable for more than $2,000,000 in damages",
+   "Buildemco is in fundamental breach of the contract and therefore is liable for more than $2,000,000 in damages — (d)",
+   "Buildemco is not liable for damages to the adjacent rail lines — (a)",
+   "Rapidco can sue and recover from Buildemco all of its damages — (b)",
+   "None of the above — the $2,000,000 limitation cap applies in all circumstances"],
+
+  // Q216: correct — old approach ron engineering applied mistake doctrine
+  ["Which of the following statements are CORRECT? (b) The new approach to tendering disputes is based on the court decision of Belle River which applied the Contract A/Contract B approach (c) The Supreme Court of Canada in the Triple N Earthdiggers decision established that an owner owes a duty of good faith to all contractors submitting a compliant bid (d) None of the above (e) Both a and b",
+   "The old approach to tendering disputes was based on the court decision of Ron Engineering which applied the legal doctrine of mistake — (a) is correct",
+   "Both (a) and (b) — Ron Engineering and Belle River are both correct as described",
+   "None of the above — all statements about tendering history are incorrect",
+   "Only (b) — Belle River established the Contract A/Contract B approach which replaced Ron Engineering"],
+
+  // Q218: both b and c — Hadley fundamental breach + ambiguity strictly construed
+  ["Which of the following statements are CORRECT? (a) Contra proferentum is a legal principle applied to ensure that one party to a contract does not take advantage of the other party's mistake (b) The case of Hadley v Baxendale is a leading case dealing with fundamental breach of contract (c) An ambiguity in a limitation of liability clause will be strictly construed by a court",
+   "Both (b) and (c) — Hadley v Baxendale IS a leading case dealing with fundamental breach; AND ambiguities in limitation clauses are strictly construed",
+   "Only (a) — contra proferentum protects against exploitation of mistakes",
+   "All of the above — (a), (b) and (c) are all correct",
+   "None of the above — all three statements contain errors"],
+];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
-// Function placeholders for other sets (Set 1, 2, 3, finals) based on your original file
-function buildSet1() { return [ {q:"Behavior in accordance with accepted principles of right or good conduct is ethical.", opts:["True","False"], ans:"a"}, {q:"Canadian organizations do not need a code of conduct for human rights because abuses don't happen here.", opts:["True","False"], ans:"b"} ].map((q,i)=>({...q, set:'Set 1', num:i+1})); }
-function buildSet2() { return [ {q:"Organizational governance is the system by which an organization makes and implements decisions.", opts:["True","False"], ans:"a"} ].map((q,i)=>({...q, set:'Set 2', num:i+1})); }
-function buildSet3() { return [ {q:"Parliamentary supremacy was completely eliminated by the Constitution Act.", opts:["True","False"], ans:"b"} ].map((q,i)=>({...q, set:'Set 3', num:i+1})); }
-function buildFinals() { return [ {q:"[2017 Final] To prove negligence, one must prove duty of care, breach, and damage.", opts:["True","False"], ans:"a"} ].map((q,i)=>({...q, set:'Finals', num:i+1})); }
+let QUESTIONS = RAW.map((r, i) => ({
+  id: i,
+  q: r[0],
+  correct: r[1],
+  wrong: [r[2], r[3], r[4]],
+  status: 'unseen'
+}));
 
-// ============================================================
-// QUIZ ENGINE
-// ============================================================
-let questions = [];
-let answers = {};
-let currentIdx = 0;
-let score = 0;
-let activeSetKey = null;
+let queue = [];
+let current = 0;
+let session = { seen: 0, correct: 0, wrong: 0 };
+let streak = 0;
+let answered = false;
+let currentFilter = 'all';
+let orderedMode = false;
 
-function selectSet(key) {
-  activeSetKey = key;
-  document.querySelectorAll('.set-card').forEach(c => c.classList.remove('active'));
-  const card = document.getElementById('card-' + key);
-  if(card) card.classList.add('active');
-  document.getElementById('startBtn').style.display = 'block';
+function setOrderMode(isOrdered, btn) {
+  orderedMode = isOrdered;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildQueue(currentFilter);
+  loadQuestion();
 }
 
-function startQuiz() {
-  const countVal = document.getElementById('qCount').value;
-  const order = document.getElementById('qOrder').value;
-  
-  let pool = [];
-  if(activeSetKey === 'all') {
-    Object.values(SETS).forEach(s => pool = pool.concat(s));
-  } else {
-    pool = [...SETS[activeSetKey]];
+function buildQueue(filter) {
+  currentFilter = filter;
+  let pool;
+  if (filter === 'all') pool = [...QUESTIONS];
+  else if (filter === 'unseen') pool = QUESTIONS.filter(q => q.status === 'unseen');
+  else if (filter === 'correct') pool = QUESTIONS.filter(q => q.status === 'correct');
+  else if (filter === 'wrong') pool = QUESTIONS.filter(q => q.status === 'wrong');
+  queue = orderedMode ? [...pool] : shuffle(pool);
+  current = 0;
+}
+
+function setFilter(f, btn) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  buildQueue(f);
+  loadQuestion();
+}
+
+function shuffleAndReset() {
+  buildQueue(currentFilter);
+  loadQuestion();
+}
+
+function resetAll() {
+  QUESTIONS.forEach(q => q.status = 'unseen');
+  session = { seen: 0, correct: 0, wrong: 0 };
+  streak = 0;
+  buildQueue('all');
+  document.querySelectorAll('.chip').forEach((c, i) => c.classList.toggle('active', i === 0));
+  document.getElementById('complete-screen').style.display = 'none';
+  document.getElementById('card').style.display = 'block';
+  updateStats();
+  loadQuestion();
+}
+
+function reviewWrongOnly() {
+  const w = QUESTIONS.filter(q => q.status === 'wrong');
+  if (!w.length) { alert('No wrong answers yet!'); return; }
+  queue = shuffle(w);
+  current = 0;
+  document.getElementById('complete-screen').style.display = 'none';
+  document.getElementById('card').style.display = 'block';
+  loadQuestion();
+}
+
+function updateStats() {
+  document.getElementById('stat-seen').textContent = session.seen;
+  document.getElementById('stat-correct').textContent = session.correct;
+  document.getElementById('stat-wrong').textContent = session.wrong;
+  const pct = session.seen > 0 ? Math.round((session.correct / session.seen) * 100) : null;
+  const el = document.getElementById('stat-pct');
+  el.textContent = pct !== null ? pct + '%' : '—';
+  el.className = 'stat-val' + (pct === null ? '' : pct >= 70 ? ' green' : pct >= 40 ? ' yellow' : ' red');
+}
+
+function updateProgress() {
+  const total = queue.length;
+  const done = Math.min(current, total);
+  document.getElementById('progress-bar-inner').style.width = total > 0 ? (done / total * 100) + '%' : '0%';
+  document.getElementById('progress-text').textContent = `Question ${done} of ${total}`;
+  document.getElementById('remain-text').textContent = `${total - done} remaining`;
+  document.getElementById('total-count').textContent = `${RAW.length} MCQ questions loaded`;
+}
+
+function loadQuestion() {
+  const card = document.getElementById('card');
+  const complete = document.getElementById('complete-screen');
+
+  if (queue.length === 0) {
+    card.style.display = 'none';
+    complete.style.display = 'block';
+    document.getElementById('c-score').innerHTML = '0<span>%</span>';
+    document.getElementById('c-detail').textContent = 'No questions match this filter.';
+    document.getElementById('c-grade').textContent = '';
+    updateProgress();
+    return;
   }
 
-  if(order === 'random') {
-    pool.sort(() => Math.random() - 0.5);
+  if (current >= queue.length) {
+    card.style.display = 'none';
+    complete.style.display = 'block';
+    const pct = session.seen > 0 ? Math.round((session.correct / session.seen) * 100) : 0;
+    document.getElementById('c-score').innerHTML = pct + '<span>%</span>';
+    document.getElementById('c-detail').textContent = `${session.correct} correct out of ${session.seen} questions answered`;
+    const gb = document.getElementById('c-grade');
+    if (pct >= 85) { gb.textContent = 'EXCELLENT — A'; gb.className = 'grade-badge grade-a'; }
+    else if (pct >= 70) { gb.textContent = 'GOOD — B'; gb.className = 'grade-badge grade-b'; }
+    else if (pct >= 55) { gb.textContent = 'PASSING — C'; gb.className = 'grade-badge grade-c'; }
+    else { gb.textContent = 'NEEDS WORK — D'; gb.className = 'grade-badge grade-d'; }
+    updateProgress();
+    return;
   }
 
-  const limit = countVal === 'all' ? pool.length : parseInt(countVal);
-  questions = pool.slice(0, limit);
-  
-  currentIdx = 0;
-  score = 0;
-  answers = {};
-  
-  document.getElementById('home').style.display = 'none';
-  document.getElementById('quiz').style.display = 'block';
-  document.getElementById('qTotal').textContent = questions.length;
-  renderQuestion();
-}
+  card.style.display = 'block';
+  complete.style.display = 'none';
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'slideIn 0.3s ease';
 
-function renderQuestion() {
-  const q = questions[currentIdx];
-  document.getElementById('qNum').textContent = currentIdx + 1;
-  document.getElementById('scoreDisplay').textContent = score;
-  document.getElementById('qSetLabel').textContent = q.set + " - Q" + q.num;
-  document.getElementById('qText').textContent = q.q;
-  
-  const pct = ((currentIdx) / questions.length) * 100;
-  document.getElementById('progressBar').style.width = pct + "%";
+  answered = false;
+  const q = queue[current];
+  document.getElementById('card-num').textContent = `Q ${current + 1} / ${queue.length}`;
+  document.getElementById('card-streak').textContent = streak >= 3 ? `🔥 ${streak} streak` : '';
+  document.getElementById('question-text').textContent = q.q;
 
-  const container = document.getElementById('optionsContainer');
-  container.innerHTML = '';
-  document.getElementById('feedback').style.display = 'none';
+  const opts = shuffle([
+    { text: q.correct, isCorrect: true },
+    { text: q.wrong[0], isCorrect: false },
+    { text: q.wrong[1], isCorrect: false },
+    { text: q.wrong[2], isCorrect: false },
+  ]);
 
-  q.opts.forEach((opt, i) => {
-    const letter = LETTERS[i];
+  const letters = ['A', 'B', 'C', 'D'];
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  opts.forEach((opt, i) => {
     const btn = document.createElement('button');
-    btn.className = 'opt-btn';
-    btn.innerHTML = `<span class="letter">${letter.toUpperCase()}</span> <span>${opt}</span>`;
-    
-    if(answers[currentIdx]) {
-      btn.disabled = true;
-      if(letter === q.ans) btn.classList.add('correct');
-      if(answers[currentIdx] === letter && letter !== q.ans) btn.classList.add('wrong');
-    } else {
-      btn.onclick = () => handleAnswer(letter);
-    }
-    container.appendChild(btn);
+    btn.className = 'option';
+    btn.dataset.correct = opt.isCorrect;
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt.text}</span>`;
+    btn.onclick = () => selectOption(btn, opt.isCorrect, q);
+    grid.appendChild(btn);
   });
 
-  document.getElementById('prevBtn').disabled = currentIdx === 0;
-  document.getElementById('nextBtn').textContent = (currentIdx === questions.length - 1) ? "Finish Quiz" : "Next →";
+  document.getElementById('feedback-bar').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+  updateProgress();
 }
 
-function handleAnswer(letter) {
-  if(answers[currentIdx]) return;
-  const q = questions[currentIdx];
-  answers[currentIdx] = letter;
-  
-  if(letter === q.ans) score++;
-  renderQuestion();
-  
-  const fb = document.getElementById('feedback');
-  fb.style.display = 'block';
-  fb.className = 'feedback ' + (letter === q.ans ? 'correct' : 'wrong');
-  fb.textContent = letter === q.ans ? "Correct!" : "Incorrect. The correct answer was " + q.ans.toUpperCase();
-}
+function selectOption(btn, isCorrect, q) {
+  if (answered) return;
+  answered = true;
 
-function navigate(dir) {
-  currentIdx += dir;
-  if(currentIdx < 0) currentIdx = 0;
-  if(currentIdx >= questions.length) {
-    showResults();
+  session.seen++;
+  const allOpts = document.querySelectorAll('.option');
+  allOpts.forEach(o => {
+    o.classList.add('disabled');
+    o.onclick = null;
+    if (o.dataset.correct === 'true') o.classList.add(isCorrect ? 'correct' : 'show-correct');
+  });
+
+  const fb = document.getElementById('feedback-bar');
+  const ft = document.getElementById('feedback-title');
+  const ftx = document.getElementById('feedback-text');
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    session.correct++;
+    streak++;
+    QUESTIONS.find(x => x.id === q.id).status = 'correct';
+    fb.className = 'correct-fb';
+    ft.textContent = streak >= 3 ? `✓ CORRECT — ${streak} in a row! 🔥` : '✓ CORRECT';
+    ftx.textContent = '';
   } else {
-    renderQuestion();
+    btn.classList.add('wrong-pick');
+    session.wrong++;
+    streak = 0;
+    QUESTIONS.find(x => x.id === q.id).status = 'wrong';
+    fb.className = 'wrong-fb';
+    ft.textContent = '✗ INCORRECT';
+    const correctOpt = [...document.querySelectorAll('.option')].find(o => o.dataset.correct === 'true');
+    ftx.textContent = 'Correct: ' + correctOpt.querySelector('span:last-child').textContent;
   }
+
+  fb.style.display = 'block';
+  document.getElementById('btn-next').style.display = 'block';
+  updateStats();
 }
 
-function showResults() {
-  document.getElementById('quiz').style.display = 'none';
-  document.getElementById('results').style.display = 'block';
-  
-  const pct = Math.round((score / questions.length) * 100);
-  document.getElementById('scorePct').textContent = pct + "%";
-  document.getElementById('scoreLabel').textContent = score + " / " + questions.length;
-  document.getElementById('rCorrect').textContent = score;
-  document.getElementById('rWrong').textContent = questions.length - score;
-  
-  const circle = document.getElementById('scoreCircle');
-  circle.className = 'score-circle ' + (pct >= 60 ? 'pass' : 'fail');
-  document.getElementById('resultTitle').textContent = pct >= 60 ? "Well Done!" : "Keep Practicing!";
-
-  const list = document.getElementById('reviewList');
-  list.innerHTML = '';
-  questions.forEach((q, i) => {
-    const isCorrect = answers[i] === q.ans;
-    const item = document.createElement('div');
-    item.className = 'review-item ' + (isCorrect ? '' : 'wrong-item');
-    item.innerHTML = `
-      <span class="review-tag ${isCorrect ? 'c' : 'w'}">${isCorrect ? '✓ Correct' : '✗ Incorrect'}</span>
-      <div class="review-q">${i+1}. ${q.q}</div>
-      <div class="review-ans">Correct: <span>${q.ans.toUpperCase()}. ${q.opts[LETTERS.indexOf(q.ans)]}</span></div>
-    `;
-    list.appendChild(item);
-  });
+function nextQuestion() {
+  current++;
+  loadQuestion();
 }
 
-function goHome() {
-  document.getElementById('home').style.display = 'block';
-  document.getElementById('quiz').style.display = 'none';
-  document.getElementById('results').style.display = 'none';
-}
-
-function retryWrong() {
-  const wrong = questions.filter((q, i) => answers[i] !== q.ans);
-  if(wrong.length === 0) return alert("No wrong answers to retry!");
-  questions = wrong;
-  currentIdx = 0;
-  score = 0;
-  answers = {};
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('quiz').style.display = 'block';
-  document.getElementById('qTotal').textContent = questions.length;
-  renderQuestion();
-}
+buildQueue('all');
+updateStats();
+loadQuestion();
 </script>
 </body>
 </html>
